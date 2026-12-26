@@ -41,7 +41,7 @@ js/
 - **O domínio só emite eventos** (`lap`, `hit`, `boost`...). HUD, áudio e partículas escutam, e nenhum deles altera a corrida.
 - **Projéteis, itens e IA usam coordenadas de pista** (`s` = metros percorridos, `lat` = lateral), o que dispensa colisão com a malha 3D.
 
-O patrocínio (LEANKAR.DEV) fica em `domain/catalog/sponsors.js`; a arte dos adesivos e outdoors sai de `node tools/gen-ui.mjs ads`.
+O patrocínio (LEANKAR.DEV) fica em `domain/catalog/sponsors.js`; a arte dos adesivos e outdoors sai de `node tools/gen-ui.mjs ads`. A imagem de compartilhamento (`assets/ui/share.jpg`) sai de `node tools/gen-ui.mjs share`.
 
 Contratos que a aplicação espera das camadas externas, injetados em `main.js`:
 
