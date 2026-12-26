@@ -1,4 +1,3 @@
-// Teste ponta a ponta no Chrome instalado. Uso: node tests/e2e.mjs [pasta para capturas]
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
@@ -21,7 +20,6 @@ async function open(opts) {
   const snap = async (n) => { if (dir) { await page.waitForTimeout(350); await page.screenshot({ path: `${dir}/${n}.png` }); } };
   return { ctx, page, errors, at, snap };
 }
-/** Adianta a corrida com o piloto automático no lugar do jogador. */
 const autopilot = (page, seconds) => page.evaluate((sec) => {
   const s = game.session, bot = s.race.drivers.get(s.player);
   s.input = { readControls: () => bot.think(1 / 60, s.race) };
@@ -47,7 +45,6 @@ const desktop = async () => {
   await page.click('.screen:not([hidden]) [data-back]');
   await page.click('text=Correr'); await page.click('text=Escolher pista'); await page.click('[data-act=race]');
   await page.waitForFunction(() => game.mode === 'race'); await page.waitForTimeout(1500); await snap('07-contagem');
-  // Pausar na contagem não pode deixá-la correr (defeito da versão antiga).
   await page.keyboard.press('Escape'); await at('pause'); await snap('08-pausa');
   const before = await page.evaluate(() => game.session.race.countdown); await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => game.session.race.countdown), before);

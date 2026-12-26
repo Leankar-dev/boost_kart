@@ -1,7 +1,6 @@
 const PAGES = ['loading', 'menu', 'pilots', 'tracks', 'scores', 'settings', 'howto', 'pause', 'results'];
 const FOCUSABLE = 'button:not([disabled]), input, select, a[href]';
 
-/** Pilha de telas com foco navegável por setas (teclado) e direcional (gamepad). */
 export class Screens {
   constructor({ onAction, onChange, sound }) {
     this.el = Object.fromEntries(PAGES.map((n) => [n, document.getElementById(`screen-${n}`)]));
@@ -31,7 +30,6 @@ export class Screens {
     el.scrollTop = 0;
     (el.querySelector('[data-autofocus], [aria-checked=true], .is-on') ?? el.querySelector(FOCUSABLE))?.focus({ preventScroll: true });
   }
-  /** Substitui toda a pilha (null = nenhuma tela: corrida visível). */
   set(...names) { this.stack = names.filter(Boolean); this._render(); }
   push(name) { this.stack.push(name); this._render(); }
   back() { if (this.stack.length > 1) { this.stack.pop(); this._render(); return true; } return false; }
@@ -45,7 +43,6 @@ export class Screens {
       r.dispatchEvent(new Event('input', { bubbles: true }));
     } else this.move(cmd);
   }
-  /** Foca o elemento mais próximo na direção pedida. */
   move(dir) {
     const all = [...this.el[this.current].querySelectorAll(FOCUSABLE)].filter((e) => e.offsetParent);
     const from = document.activeElement;

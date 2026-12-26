@@ -1,6 +1,5 @@
 export const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
-/** Suavização exponencial independente da taxa de quadros. */
 export const damp = (a, b, rate, dt) => lerp(a, b, 1 - Math.exp(-rate * dt));
 export const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export const dampAngle = (a, b, rate, dt) => a + wrapAngle(b - a) * (1 - Math.exp(-rate * dt));
@@ -10,7 +9,6 @@ export const smoothstep = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 
-/** PRNG determinístico (mulberry32): o cenário de cada pista é sempre igual. */
 export function makeRng(seed) {
   let a = typeof seed === 'string' ? hash(seed) : seed;
   return () => {

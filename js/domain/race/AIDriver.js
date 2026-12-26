@@ -2,7 +2,6 @@ import { clamp, damp, wrapAngle } from '../shared/math.js';
 
 const LOOKAHEADS = [4, 10, 16, 24, 32, 42, 54, 68];
 
-/** Piloto automático: escolhe uma faixa (lat), aponta para ela e freia pela curvatura à frente. */
 export class AIDriver {
   constructor(kart, path, random) {
     this.kart = kart; this.path = path; this.random = random;
@@ -19,7 +18,6 @@ export class AIDriver {
     this.time += dt;
     const look = 8 + v * 0.32;
 
-    // Faixa desejada: por dentro da curva, com personalidade própria.
     const curv = p.curvAt(k.s + look * 1.5);
     let lane = -curv * 260 + (this.bias + Math.sin(this.time * 0.4 + this.phase) * 0.25) * p.half * 0.5;
     lane = clamp(lane, -p.half * 0.66, p.half * 0.66);

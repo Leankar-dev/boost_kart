@@ -1,4 +1,3 @@
-// Receita de cenário por pista. near/far = distância além da mureta; r = raio livre exigido.
 export const SCENERY = {
   vale: {
     scatter: [
@@ -42,7 +41,6 @@ export const SCENERY = {
 export const COMMON_MODELS = ['item_box', 'oil', 'disc', 'seeker', 'arch_leg', 'grandstand', 'tyres', 'corner_sign_l', 'corner_sign_r', 'billboard'];
 export const COMMON_TEXTURES = ['boost.png', 'checker.png', 'ramp.png', 'ice.png', 'particle.png', 'shadow.png', 'banner.png', 'ad_leankar.png', 'decal_leankar.png'];
 
-/** Arquivos que uma pista precisa ter carregados. */
 export function trackAssets(cfg) {
   const s = SCENERY[cfg.id], names = [...s.scatter, ...(s.single ?? []), ...(s.fixed ?? [])].map((e) => e[0]);
   const models = new Set([...COMMON_MODELS, ...names]);

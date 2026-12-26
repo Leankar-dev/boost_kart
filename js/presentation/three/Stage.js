@@ -6,17 +6,16 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const PIXEL_RATIO = { low: 1, medium: 1.25, high: 2 };
 const SAMPLES = { medium: 2, high: 4 };
-const MIN_SCALE = 0.55, BLOOM_FROM = 0.3; // abaixo disso o brilho mal aparece e não paga o custo
+const MIN_SCALE = 0.55, BLOOM_FROM = 0.3;
 export const SHADOW_SIZE = { low: 1024, medium: 1024, high: 2048 };
 
-/** Renderizador, pós-processamento e adaptação às opções de vídeo. */
 export class Stage {
   constructor(canvas, settings) {
     this.settings = settings;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.view = null; // { scene, camera, exposure, bloom }
+    this.view = null;
     this.apply();
     addEventListener('resize', () => this.resize());
   }
@@ -46,10 +45,6 @@ export class Stage {
     this._project();
   }
   _blooming() { return !!this.composer && !this.bloomDropped && this.view.bloom >= BLOOM_FROM; }
-  /**
-   * Resolução dinâmica: reduz a escala interna quando o quadro passa do orçamento de 60 FPS e
-   * volta a subir aos poucos. A paciência dobra a cada recuo para não ficar oscilando.
-   */
   adapt(dt) {
     const w = this.window;
     w.time += dt; w.frames++;
@@ -57,7 +52,7 @@ export class Stage {
     const fps = w.frames / w.time;
     w.time = w.frames = 0;
     if (fps < 52 && this._blooming()) {
-      this.bloomDropped = true; // cortar o brilho primeiro preserva a nitidez da imagem
+      this.bloomDropped = true;
     } else if (fps < 52 && this.scale > MIN_SCALE) {
       this.scale = Math.max(MIN_SCALE, this.scale * Math.max(0.75, Math.sqrt(fps / 60)));
       w.good = 0; w.patience = Math.min(64, w.patience * 2);
@@ -85,7 +80,6 @@ export class Stage {
   }
 }
 
-/** Libera a memória de GPU de uma cena, poupando o que pertence ao cache de assets. */
 export function disposeScene(scene) {
   scene.traverse((o) => {
     if (o.isInstancedMesh) o.dispose();

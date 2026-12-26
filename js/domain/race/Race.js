@@ -9,12 +9,7 @@ const KART_RADIUS = 1.45;
 const IDLE = Object.freeze({ throttle: 0, steer: 0, drift: false, useItem: false });
 export const AI_LEVELS = { relaxed: 0.92, normal: 1, competitive: 1.05 };
 
-/**
- * Regras da corrida, em passo fixo de 1/60 s. Comunica-se com áudio, interface e
- * renderização apenas por eventos: `on(tipo, kart, dados)`.
- */
 export class Race {
-  /** entries: [{ def, name, isPlayer }], na ordem do grid. `endless` = demonstração do menu. */
   constructor({ path, entries, aiLevel = 'normal', endless = false, on = () => {}, random = Math.random }) {
     this.path = path; this.on = on; this.random = random; this.endless = endless;
     this.base = path.cfg.aiSkill * AI_LEVELS[aiLevel];
@@ -32,7 +27,6 @@ export class Race {
     });
     this.player = this.karts.find((k) => k.isPlayer) ?? null;
     this.drivers = new Map(this.karts.map((k) => [k, new AIDriver(k, path, random)]));
-    // Pequena variação individual para o pelotão não andar em bloco.
     this.karts.forEach((k, i) => { k.pace = 1 - (i % 5) * 0.008; });
 
     this.boxes = path.itemRows.flatMap((s) => [-0.66, -0.22, 0.22, 0.66].map((f) => ({ s, lat: f * path.half, respawn: 0 })));
@@ -51,7 +45,6 @@ export class Race {
       const before = Math.ceil(this.countdown);
       this.countdown -= dt;
       const now = Math.ceil(this.countdown);
-      // Largada turbo: começar a acelerar no último instante da contagem.
       if (this.player) {
         const held = playerControls.throttle > 0;
         if (held && !this._held) this._pressedAt = this.countdown;
@@ -87,7 +80,6 @@ export class Race {
 
   _skill(k) {
     if (k.isPlayer) return 0.9;
-    // Elástico leve: mantém o pelotão próximo sem tornar o resultado artificial.
     const ref = this.player && !this.player.finished ? this.player.progress : k.progress;
     const gap = (ref - k.progress) / 220;
     return this.base * k.pace * (1 + clamp(gap * 0.05, -0.05, 0.05));
@@ -100,7 +92,6 @@ export class Race {
     this.on('respawn', k, {});
   }
 
-  // ------------------------------------------------------------------ pista
   _pads(k) {
     if (!k.grounded) return;
     const pad = this.path.boosts.find((b) => this.path.inStrip(b, k.s, k.lat));
@@ -147,13 +138,11 @@ export class Race {
 
   get standings() { return [...this.karts].sort((a, b) => a.rank - b.rank); }
 
-  /** Simula o resto da corrida sem eventos para obter os tempos reais dos bots. */
   fastForward(maxSeconds = 90) {
     this.on = () => {};
     for (let i = 0; i < maxSeconds * 60 && this.finishOrder.length < this.karts.length; i++) this.step();
   }
 
-  // ---------------------------------------------------------------- colisões
   _collide() {
     const min = KART_RADIUS * 2;
     for (let i = 0; i < this.karts.length; i++) for (let j = i + 1; j < this.karts.length; j++) {
@@ -162,7 +151,6 @@ export class Race {
       if (d >= min || d < 1e-4 || Math.abs(a.y - b.y) > 1.6) continue;
       const push = (min - d) / 2, nx = dx / d, nz = dz / d;
       a.x -= nx * push; a.z -= nz * push; b.x += nx * push; b.z += nz * push;
-      // Quem bate por trás transfere parte da velocidade para o da frente.
       const facing = Math.sin(a.moveDir) * nx + Math.cos(a.moveDir) * nz;
       const [rear, front] = facing > 0 ? [a, b] : [b, a];
       if (Math.abs(facing) > 0.6 && rear.speed > front.speed) {
@@ -175,7 +163,6 @@ export class Race {
     }
   }
 
-  // ------------------------------------------------------------------- itens
   _near(k, s, lat, r) {
     let d = Math.abs(k.s - s);
     d = Math.min(d, this.path.length - d);
@@ -230,7 +217,6 @@ export class Race {
     });
   }
 
-  /** Projéteis andam em coordenadas de pista, então nunca "escapam" do traçado. */
   _shots(dt) {
     this.shots = this.shots.filter((p) => {
       p.life -= dt;

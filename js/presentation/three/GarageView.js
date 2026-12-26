@@ -3,7 +3,6 @@ import { damp } from '../../domain/shared/math.js';
 import { kartModel } from './kartModel.js';
 import { disposeScene } from './Stage.js';
 
-/** Vitrine do kart na tela de escolha de piloto. */
 export class GarageView {
   constructor(assets, stage) {
     this.assets = assets; this.exposure = 1; this.bloom = 0.05; this.time = 0; this.enter = 1;
@@ -26,7 +25,6 @@ export class GarageView {
     if (this.kart) this.table.remove(this.kart);
     this.kart = kartModel(def, this.assets);
     this.table.add(this.kart); this.enter = 1;
-    // Fundo com a cor do kart suavizada, para o modelo continuar em destaque.
     this.bgTarget.setHex(def.color).lerp(new THREE.Color(0xfff1d6), 0.62);
   }
   update(dt) {
@@ -35,7 +33,6 @@ export class GarageView {
     this.bg.lerp(this.bgTarget, 1 - Math.exp(-6 * dt));
     this.table.rotation.y = -0.6 + Math.sin(this.time * 0.35) * 0.9 - this.enter * 2;
     if (this.kart) this.kart.position.y = this.enter * 0.7;
-    // Desloca o enquadramento para o kart ocupar a área livre ao lado (ou acima) do painel.
     const wide = this.camera.aspect > 1.05, w = innerWidth, h = innerHeight;
     this.camera.position.set(0, 2.5, wide ? 10 : 13); this.camera.lookAt(0, 0.8, 0);
     this.camera.setViewOffset(w, h, wide ? -w * 0.2 : 0, wide ? 0 : h * 0.26, w, h);

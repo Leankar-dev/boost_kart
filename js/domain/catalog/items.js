@@ -1,4 +1,3 @@
-// `weight(f)`: f = 0 para o líder e 1 para o último. Quem está atrás recebe itens mais fortes.
 export const ITEMS = {
   nitro: { name: 'Nitro', icon: 'assets/ui/items/nitro.svg', weight: (f) => 4 + f * 5 },
   oil: { name: 'Óleo', icon: 'assets/ui/items/oil.svg', weight: (f) => 5 - f * 3 },

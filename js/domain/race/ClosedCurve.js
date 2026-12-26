@@ -1,9 +1,4 @@
-/**
- * Spline Catmull-Rom centrípeta fechada, parametrizada por comprimento de arco.
- * Implementada aqui para que o domínio não dependa de nenhuma biblioteca 3D.
- */
 export class ClosedCurve {
-  /** points: [[x, y, z], ...] */
   constructor(points, divisions = 3000) {
     this.points = points;
     this.table = [{ u: 0, len: 0 }];

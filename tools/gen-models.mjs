@@ -1,5 +1,3 @@
-// Modela e exporta todos os GLB do jogo. Uso: node tools/gen-models.mjs
-// Convenções: 1 unidade ~ 1 m, frente = +Z, base em y = 0, cores por vértice (sem texturas).
 import { writeFile, mkdir } from 'node:fs/promises';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
@@ -8,7 +6,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { KARTS } from '../js/domain/catalog/karts.js';
 import { makeRng } from '../js/domain/shared/math.js';
 
-globalThis.FileReader = class { // o exportador espera a API do navegador
+globalThis.FileReader = class {
   readAsArrayBuffer(blob) { blob.arrayBuffer().then((b) => { this.result = b; this.onloadend(); }); }
 };
 const OUT = new URL('../assets/models/', import.meta.url);
@@ -16,14 +14,12 @@ await mkdir(OUT, { recursive: true });
 let rng = makeRng(1);
 const R = (a, b) => a + rng() * (b - a);
 
-// ------------------------------------------------------------- ferramentas
 const MATS = {
   matte: new THREE.MeshStandardMaterial({ name: 'matte', vertexColors: true, roughness: 0.9, metalness: 0 }),
   paint: new THREE.MeshStandardMaterial({ name: 'paint', vertexColors: true, roughness: 0.32, metalness: 0.12 }),
   metal: new THREE.MeshStandardMaterial({ name: 'metal', vertexColors: true, roughness: 0.3, metalness: 0.75 }),
   glow: new THREE.MeshBasicMaterial({ name: 'glow', vertexColors: true }),
 };
-/** Peça = geometria + cor + transformação. `top` clareia o topo para dar volume. */
 function part(geo, color, { p = [0, 0, 0], r = [0, 0, 0], s = 1, flat = false, top = 0 } = {}) {
   let g = geo.index ? geo.toNonIndexed() : geo.clone();
   g.deleteAttribute('uv');
@@ -59,7 +55,6 @@ const cone = (r, h, n = 8) => new THREE.ConeGeometry(r, h, n);
 const sph = (r, w = 14, h = 10, ...a) => new THREE.SphereGeometry(r, w, h, ...a);
 const ico = (r, d = 1) => new THREE.IcosahedronGeometry(r, d);
 const torus = (r, t, a = 6, b = 16) => new THREE.TorusGeometry(r, t, a, b);
-/** Afunila em Z: largura/altura multiplicadas por `k` na frente. */
 function taper(geo, kx, ky = 1, lift = 0) {
   geo.computeBoundingBox();
   const { min, max } = geo.boundingBox, a = geo.attributes.position;
@@ -71,7 +66,6 @@ function taper(geo, kx, ky = 1, lift = 0) {
   geo.computeVertexNormals();
   return geo;
 }
-/** Desloca vértices coincidentes juntos, sem abrir frestas. */
 function jitter(geo, amt, ySquash = 1) {
   const g = geo.index ? geo.toNonIndexed() : geo, a = g.attributes.position, seen = new Map();
   for (let i = 0; i < a.count; i++) {
@@ -85,7 +79,6 @@ function jitter(geo, amt, ySquash = 1) {
 }
 const tube = (pts, r, seg = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), seg, r, 6);
 
-// ------------------------------------------------------------------ karts
 const INK = 0x1c2233, STEEL = 0xb9c0c9, RUBBER = 0x23252b, SKIN = 0xf2c199;
 const STYLE = {
   brasa: { nose: 'round', wing: 'classic', helmet: 'fin' },
@@ -114,14 +107,12 @@ function wheel(x, z, r, w, rim, name) {
 
 for (const k of KARTS) {
   const C = k.color, A = k.accent, st = STYLE[k.id], P = [], M = [], S = [], G = [];
-  // chassi
   M.push(part(rbox(1.25, 0.14, 2.5), INK, { p: [0, 0.3, 0] }));
   P.push(part(taper(rbox(1.16, 0.34, 1.5, 0.12), 0.78), C, { p: [0, 0.5, 0.5], top: 0.08 }));
   for (const x of [-1, 1]) {
     P.push(part(taper(rbox(0.4, 0.36, 1.24, 0.13), 0.7, 0.8), C, { p: [x * 0.72, 0.48, -0.05], top: 0.08 }));
     P.push(part(rbox(0.05, 0.1, 0.9, 0.02), A, { p: [x * 0.91, 0.5, -0.12] }));
   }
-  // frente
   const nose = { round: [0.86, 0.36, 0.75, 0.62, 0.7], long: [0.7, 0.32, 1.05, 0.42, 0.55], bug: [1.0, 0.46, 0.7, 0.72, 0.62], wedge: [0.96, 0.34, 1.0, 0.7, 0.3] }[st.nose];
   P.push(part(taper(rbox(nose[0], nose[1], nose[2], 0.14), nose[3], nose[4], -0.06), C, { p: [0, 0.52, 1.15 + nose[2] * 0.22], top: 0.08 }));
   P.push(part(taper(rbox(0.22, 0.05, nose[2] * 0.9, 0.02), 0.7, 1, -0.13), A, { p: [0, 0.52 + nose[1] / 2, 1.15 + nose[2] * 0.2] }));
@@ -132,7 +123,6 @@ for (const k of KARTS) {
     G.push(part(sph(0.085, 10, 8), 0xfff3c4, { p: [x * nose[0] * 0.29, 0.52, 1.15 + nose[2] * 0.68], s: [1, 0.8, 0.6] }));
     G.push(part(rbox(0.24, 0.08, 0.05, 0.02), 0xff2a1f, { p: [x * 0.42, 0.62, -1.3] }));
   }
-  // banco, motor e escapamentos
   M.push(part(rbox(0.72, 0.2, 0.6), INK, { p: [0, 0.66, -0.28] }), part(rbox(0.7, 0.66, 0.16), INK, { p: [0, 0.95, -0.6], r: [-0.16, 0, 0] }));
   S.push(part(rbox(0.72, 0.36, 0.46), 0x5b626e, { p: [0, 0.62, -0.98] }));
   for (let i = 0; i < 4; i++) S.push(part(box(0.6, 0.035, 0.4), STEEL, { p: [0, 0.83 + i * 0.05, -0.98] }));
@@ -141,7 +131,6 @@ for (const k of KARTS) {
     S.push(part(cyl(0.13, 0.1, 0.18, 14, false), 0x3a3f4a, { p: [x * 0.46, 0.6, -1.52], r: [Math.PI / 2, 0, 0] }));
   }
   M.push(part(rbox(1.3, 0.16, 0.14, 0.05), INK, { p: [0, 0.42, -1.3] }));
-  // aerofólio
   const wing = (y, w, d, z = -1.22) => {
     P.push(part(rbox(w, 0.07, d, 0.03), A, { p: [0, y, z], r: [-0.14, 0, 0] }));
     for (const x of [-1, 1]) P.push(part(rbox(0.06, 0.3, d + 0.12, 0.02), C, { p: [x * w / 2, y, z] }), part(box(0.05, y - 0.55, 0.12), INK, { p: [x * 0.36, (y + 0.55) / 2, z + 0.05] }));
@@ -150,16 +139,14 @@ for (const k of KARTS) {
   if (st.wing === 'low') wing(0.98, 1.55, 0.42);
   if (st.wing === 'tall') wing(1.42, 1.5, 0.4);
   if (st.wing === 'twin') { wing(1.0, 1.3, 0.3); P.push(part(rbox(1.3, 0.06, 0.26, 0.03), A, { p: [0, 1.28, -1.28], r: [-0.14, 0, 0] })); for (const x of [-1, 1]) P.push(part(rbox(0.06, 0.34, 0.34, 0.02), C, { p: [x * 0.65, 1.2, -1.26] })); }
-  if (st.wing === 'sponsor') { // painel traseiro e placas laterais lisas, onde vão os adesivos
+  if (st.wing === 'sponsor') {
     P.push(part(rbox(1.78, 0.4, 0.08, 0.03), A, { p: [0, 1.3, -1.42] }), part(rbox(1.78, 0.07, 0.42, 0.03), C, { p: [0, 1.5, -1.24] }));
     for (const x of [-1, 1]) P.push(part(box(0.07, 0.75, 0.14), INK, { p: [x * 0.4, 0.85, -1.36] }), part(rbox(0.05, 0.25, 1.12, 0.02), A, { p: [x * 0.955, 0.55, 0.1] }));
   }
   if (st.wing === 'fin') for (const x of [-1, 1]) P.push(part(taper(rbox(0.08, 0.62, 0.7, 0.03), 1, 0.35, -0.12), A, { p: [x * 0.6, 0.96, -1.0], r: [0, 0, -x * 0.22] }));
   if (st.wing === 'none') P.push(part(sph(0.52, 16, 10, 0, 6.29, 0, 1.5), C, { p: [0, 0.6, -1.02], s: [1.05, 0.85, 0.75], top: 0.08 }), part(rbox(0.1, 0.05, 0.6, 0.02), A, { p: [0, 1.03, -1.02] }));
-  // volante
   M.push(part(torus(0.19, 0.035, 8, 18), INK, { p: [0, 0.96, 0.32], r: [-0.55, 0, 0] }), part(cyl(0.03, 0.03, 0.5, 6), STEEL, { p: [0, 0.82, 0.48], r: [-1.0, 0, 0] }));
 
-  // piloto (nó separado: inclina nas curvas)
   const D = [], H = [];
   D.push(part(taper(rbox(0.52, 0.6, 0.38, 0.14), 0.9), A, { p: [0, 1.0, -0.26] }), part(rbox(0.54, 0.12, 0.4, 0.05), C, { p: [0, 0.98, -0.26] }));
   for (const x of [-1, 1]) {
@@ -188,13 +175,12 @@ for (const k of KARTS) {
     wheel(0.88, -0.92, 0.44, 0.46, A, 'wheel_rl'), wheel(-0.88, -0.92, 0.44, 0.46, A, 'wheel_rr')));
 }
 
-// ------------------------------------------------------------ itens e perigos
 const itemBox = [];
 for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) itemBox.push(part(rbox(0.42, 0.42, 0.42, 0.08), 0xff5a1f, { p: [x * 0.68, y * 0.68, z * 0.68] }));
 const faces = [[0, 0, 0], [0, Math.PI, 0], [0, Math.PI / 2, 0], [0, -Math.PI / 2, 0]];
 await save('item_box',
   mesh([part(rbox(1.5, 1.5, 1.5, 0.12), 0xffc21a), ...itemBox], 'paint'),
-  mesh(faces.flatMap((r) => [0.24, -0.22].map((y) => { // divisa dupla: a marca do jogo
+  mesh(faces.flatMap((r) => [0.24, -0.22].map((y) => {
     const g = new THREE.Shape([[-0.42, 0], [0, 0.34], [0.42, 0], [0.42, -0.2], [0, 0.14], [-0.42, -0.2]].map((v) => new THREE.Vector2(...v)));
     const e = new THREE.ExtrudeGeometry(g, { depth: 0.05, bevelEnabled: false }); e.translate(0, y - 0.05, 0.74);
     return part(e, 0xffffff, { r });
@@ -218,7 +204,6 @@ await save('hazard_neon',
   mesh([part(sph(0.8, 18, 12), 0x2b2f45, { p: [0, 1.3, 0], s: [1, 0.7, 1] }), ...[0, 1, 2, 3].flatMap((i) => [part(box(0.12, 0.08, 1.0), 0x565d78, { p: [Math.sin(i * 1.571 + 0.785) * 0.95, 1.55, Math.cos(i * 1.571 + 0.785) * 0.95], r: [0, i * 1.571 + 0.785, 0] }), part(cyl(0.5, 0.5, 0.06, 18), 0x565d78, { p: [Math.sin(i * 1.571 + 0.785) * 1.4, 1.65, Math.cos(i * 1.571 + 0.785) * 1.4] })])], 'paint'),
   mesh([part(torus(0.8, 0.07, 8, 28), 0xff3d7f, { p: [0, 1.3, 0], r: [Math.PI / 2, 0, 0] }), part(sph(0.22, 10, 8), 0xffb02e, { p: [0, 1.2, 0.68] }), part(cone(0.7, 0.9, 16), 0x5a1838, { p: [0, 0.5, 0] })], 'glow'));
 
-// -------------------------------------------------------- cenário: genérico
 await save('arch_leg', mesh([part(rbox(1.5, 9.4, 1.5, 0.2), 0x10182b, { p: [0, 4.7, 0] }), part(rbox(2.2, 0.8, 2.2, 0.2), 0xff5a1f, { p: [0, 0.4, 0] }), ...[2.2, 3.8, 5.4].map((y) => part(rbox(1.56, 0.5, 1.56, 0.05), 0xffc21a, { p: [0, y, 0] }))], 'paint'));
 const stand = [];
 const crowd = [0xe8391d, 0x1467d8, 0xffbe0b, 0x2c9f45, 0xfff1d6, 0x8a2f7d, 0x12c4b8, 0xff8a3c];
@@ -238,7 +223,7 @@ for (const [side, k] of [['r', 1], ['l', -1]]) await save(`corner_sign_${side}`,
   ...[-1.35, 0, 1.35].flatMap((x) => [0.28, -0.28].map((y) => part(box(0.95, 0.3, 0.06), 0xffc21a, { p: [x, 1.7 + y, 0.1], r: [0, 0, (y > 0 ? -0.7 : 0.7) * k] }))),
   part(cyl(0.09, 0.09, 1.2, 6), 0x8b919c, { p: [-1.8, 0.6, 0] }), part(cyl(0.09, 0.09, 1.2, 6), 0x8b919c, { p: [1.8, 0.6, 0] }),
 ]));
-await save('billboard', mesh([ // painel 10 x 5; a arte é aplicada pela TrackView em z = 0.2
+await save('billboard', mesh([
   part(box(10.5, 5.5, 0.3), 0x10182b, { p: [0, 6.4, 0] }),
   ...[-3.2, 3.2].flatMap((x) => [part(box(0.45, 9, 0.45), 0x565d78, { p: [x, 4.4, -0.35] }), part(box(0.25, 5.6, 0.25), 0x565d78, { p: [x, 2.4, -1.6], r: [0.5, 0, 0] })]),
   part(box(10.9, 0.18, 1), 0x8b919c, { p: [0, 3.55, 0.4] }),
@@ -248,7 +233,6 @@ for (let i = 0; i < 10; i++) balloon.push(part(sph(4, 4, 14, i * 0.6283, 0.6283)
 balloon.push(part(cyl(1.7, 0.8, 2.2, 14), 0xffc21a, { p: [0, 4.6, 0] }), part(rbox(1.5, 1.1, 1.5, 0.15), 0x9a6a3c, { p: [0, 1.0, 0] }), ...[-1, 1].flatMap((x) => [-1, 1].map((z) => part(cyl(0.03, 0.03, 2.2, 4), 0x5a3a1e, { p: [x * 0.65, 2.5, z * 0.65] }))));
 await save('balloon', mesh(balloon));
 
-// ------------------------------------------------------------ Vale Verde
 function blobTree(name, seed, h, greens) {
   rng = makeRng(seed);
   const g = [part(cyl(0.22, 0.4, h * 0.55, 8), 0x80573a, { p: [0, h * 0.27, 0] })];
@@ -278,13 +262,12 @@ function house(wall, roof, w = 5, d = 6, h = 3.2) {
 }
 await save('barn', mesh([...house(0xc8402b, 0x6b4a30, 6.5, 8, 4.2), part(box(6.6, 0.25, 0.1), 0xfff1d6, { p: [0, 4.1, 4.03] })]));
 
-// ----------------------------------------------------------- Costa Coral
 const palm = [part(tube([[0, 0, 0], [0.25, 2.4, 0], [0.9, 4.8, 0], [1.9, 6.8, 0]], 0.24, 14), 0xb08a5a, { top: 0.1 })];
 for (let i = 0; i < 8; i++) {
   const a = i * 0.785 + 0.2, leaf = new THREE.PlaneGeometry(1.0, 3.8, 2, 6), pos = leaf.attributes.position;
   for (let j = 0; j < pos.count; j++) { const t = (pos.getY(j) + 1.9) / 3.8, x = pos.getX(j) * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.1)); pos.setXYZ(j, x, 0.75 * Math.sin(t * 2.2) - t * t * 2.1 - Math.abs(x) * 0.5, t * 3.7); }
   leaf.computeVertexNormals();
-  const back = leaf.clone().toNonIndexed(), bp = back.attributes.position; // frente e verso
+  const back = leaf.clone().toNonIndexed(), bp = back.attributes.position;
   for (let j = 0; j < bp.count; j += 3) { const t = [bp.getX(j), bp.getY(j), bp.getZ(j)]; bp.setXYZ(j, bp.getX(j + 1), bp.getY(j + 1), bp.getZ(j + 1)); bp.setXYZ(j + 1, ...t); }
   back.computeVertexNormals();
   palm.push(...[leaf, back].map((l) => part(l, i % 2 ? 0x3f9c4a : 0x55b356, { p: [1.9, 6.8, 0], r: [0, a, 0] })));
@@ -302,7 +285,6 @@ await save('lighthouse', mesh(light), mesh([part(cyl(0.95, 0.95, 2, 14), 0xffe9a
 const sail = (pts, c, z) => part(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map((v) => new THREE.Vector2(...v))), { depth: 0.06, bevelEnabled: false }), c, { p: [0, 0, z], r: [0, Math.PI / 2, 0] });
 await save('sailboat', mesh([part(taper(rbox(2, 1, 6, 0.3), 0.25, 1, 0.3), 0xfff8ea, { p: [0, 0.4, 0] }), part(taper(rbox(2.05, 0.25, 6.05, 0.1), 0.25, 1, 0.3), 0xe2392b, { p: [0, 0.7, 0] }), part(cyl(0.08, 0.1, 7.5, 6), 0x9a6a3c, { p: [0, 4.3, 0.3] }), sail([[0.2, 1.6], [2.9, 1.7], [0.2, 7.8]], 0xffffff, 0.3), sail([[-0.2, 1.6], [-2.5, 1.5], [-0.2, 7.2]], 0xffc21a, 0.3)]));
 
-// --------------------------------------------------------- Cânion Rachado
 const cactusG = (h, arms) => [part(new THREE.CapsuleGeometry(0.42, h, 4, 9), 0x4f8f4a, { p: [0, h / 2 + 0.3, 0], flat: true, top: 0.12 }), ...arms.flatMap(([x, y, l]) => [part(tube([[0, y, 0], [x * 0.7, y, 0], [x, y + 0.35, 0], [x, y + l, 0]], 0.26), 0x4f8f4a), part(ico(0.27, 1), 0x4f8f4a, { p: [x, y + l, 0] })]), part(ico(0.2, 0), 0xf58fb6, { p: [0, h + 0.75, 0] })];
 await save('cactus', mesh(cactusG(3.6, [[1.1, 1.7, 1.6], [-1.0, 2.2, 1.2]])));
 await save('cactus_small', mesh([part(ico(0.7, 1), 0x5b9b4e, { p: [0, 0.55, 0], s: [1, 0.95, 1], flat: true, top: 0.15 }), part(ico(0.45, 1), 0x4f8f4a, { p: [0.75, 0.35, 0.3], flat: true }), part(ico(0.16, 0), 0xffbe0b, { p: [0, 1.25, 0] })]));
@@ -318,7 +300,6 @@ const RED = [0xb35f3d, 0xcb7a50, 0xa65334, 0xdb9465];
 await save('mesa', mesh(strata([[15, 12, 6], [11.5, 10.6, 5], [10.8, 10, 3], [9.6, 9.2, 6], [9.8, 8.8, 2]], RED, 11, 0.75)));
 await save('butte', mesh(strata([[6.5, 4.6, 5], [4.2, 3.6, 6], [3.9, 3.3, 2.5], [3, 2.6, 6], [3.2, 2, 1.6]], RED, 12)));
 
-// ------------------------------------------------------------ Pico Gelado
 rng = makeRng(14);
 const pineG = (snow) => [part(cyl(0.22, 0.34, 1.4, 7), 0x6e4c33, { p: [0, 0.7, 0] }), ...[[2.0, 2.4, 2.0], [1.6, 2.2, 3.4], [1.1, 2.0, 4.8]].flatMap(([r, h, y], i) => [part(jitter(cone(r, h, 9), 0.08), 0x2f6b52, { p: [0, y, 0], flat: true, top: 0.15 }), ...(snow ? [part(cone(r * 0.72, h * 0.68, 9), 0xf6fbff, { p: [0, y + h * 0.2, 0], r: [0, i, 0], flat: true })] : [])])];
 await save('pine_snow', mesh(pineG(true)));
@@ -328,7 +309,6 @@ rng = makeRng(15);
 await save('ice_crystal', mesh([[0, 0, 3.4, 0], [0.7, 0.3, 2.2, -0.35], [-0.7, 0.1, 2.5, 0.3], [0.1, -0.7, 1.7, 0.1]].map(([x, z, h, t]) => part(cyl(0.12, 0.45, h, 6), 0x9fdcf5, { p: [x, h / 2 - 0.1, z], r: [z * 0.4, 0, t], flat: true, top: 0.25 })), 'paint'));
 await save('rock_snow', mesh([part(jitter(ico(1.3, 1), 0.25), 0x7c8794, { p: [0, 0.7, 0], s: [1.2, 0.9, 1], flat: true }), part(jitter(ico(1.05, 1), 0.12), 0xf6fbff, { p: [0, 1.25, 0], s: [1.15, 0.6, 1], flat: true })]));
 
-// ----------------------------------------------------------- Neon Central
 function building(w, d, h, seed, wall, lights, accent, steps = 1) {
   rng = makeRng(seed);
   const B = [], L = [];

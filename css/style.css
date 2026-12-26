@@ -32,7 +32,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; touch-action:
 .screen--page { background: var(--paper); overflow-y: auto; padding: var(--pad); display: flex; flex-direction: column; gap: 24px; }
 .page-head, .pilots-panel header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
 
-/* Botões */
 .btn { font: var(--display); font-size: 1.45rem; padding: 13px 26px 14px; border: var(--edge); border-radius: 10px; background: var(--paper); text-align: center; transition: background .12s, transform .12s; }
 .btn:hover { background: var(--sand); }
 .btn:active { transform: translateY(2px); }
@@ -45,14 +44,12 @@ button { cursor: pointer; border: 0; background: none; padding: 0; touch-action:
 .row { display: flex; flex-wrap: wrap; gap: 12px; }
 .row--end { margin-top: 14px; }
 
-/* Carregamento */
 .screen--loading { background: var(--boost); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; font-weight: 700; }
 .screen--loading .logo { width: min(560px, 82vw); }
 .signature { width: clamp(120px, 26vh, 210px); height: auto; padding: 10px; border-radius: 16px; background: #020111; }
 .progress { width: min(380px, 74vw); height: 18px; border: var(--edge); border-radius: 9px; overflow: hidden; background: var(--ink); }
 .progress i { display: block; height: 100%; background: var(--sun); transform: scaleX(0); transform-origin: left; transition: transform .2s; }
 
-/* Menu principal: placa inclinada sobre a corrida ao vivo */
 .menu-slab { position: absolute; inset: 0 auto 0 0; width: min(560px, 100%); padding: var(--pad); display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 4vh, 44px); isolation: isolate; }
 .menu-slab::before { content: ''; position: absolute; z-index: -1; inset: 0 40px 0 -120px; background: var(--boost); border-right: 14px solid var(--sun); box-shadow: 10px 0 0 var(--ink); transform: skewX(-8deg); }
 .menu-slab .logo { width: min(400px, 78%); }
@@ -66,7 +63,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; touch-action:
 .maker:hover { outline: 3px solid var(--paper); }
 .pilot-info a { color: inherit; font-weight: 700; }
 
-/* Pilotos */
 .panel { background: var(--paper); border: var(--edge); border-radius: 18px; padding: clamp(18px, 2.6vw, 32px); }
 .pilots-panel { position: absolute; left: var(--pad); top: 50%; transform: translateY(-50%); width: min(470px, calc(100% - var(--pad) * 2)); max-height: calc(100% - 24px); overflow-y: auto; display: flex; flex-direction: column; gap: 18px; }
 .pilots-panel h2 { font-size: 2.3rem; }
@@ -83,7 +79,6 @@ button { cursor: pointer; border: 0; background: none; padding: 0; touch-action:
 .field { display: grid; gap: 6px; font-weight: 700; }
 .field input { padding: 11px 14px; border: var(--edge); border-radius: 10px; background: #fff; font-weight: 500; width: 100%; user-select: text; }
 
-/* Pistas */
 .tracks { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: clamp(18px, 3vw, 40px); align-items: start; max-width: 1360px; width: 100%; }
 .track-list { display: grid; gap: 10px; }
 .track-list button { display: grid; grid-template-columns: 104px 1fr auto; gap: 14px; align-items: center; text-align: left; padding: 8px 16px 8px 8px; border-radius: 12px; background: var(--sand); border: 3px solid transparent; }
@@ -107,7 +102,6 @@ dl div dt { color: var(--mute); font-size: .95rem; }
 dl div dd { font: italic 700 1.5rem/1.1 'Barlow Condensed', sans-serif; font-variant-numeric: tabular-nums; }
 .track-copy dl, .score-sum { display: flex; flex-wrap: wrap; gap: 12px 36px; }
 
-/* Abas, placar, configurações */
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: var(--edge); }
 .tabs button { font: italic 700 1.3rem/1 'Barlow Condensed', sans-serif; padding: 12px 18px; border-radius: 10px 10px 0 0; background: var(--sand); }
 .tabs button:hover { background: #ecd9b0; }
@@ -148,7 +142,6 @@ kbd { display: inline-block; font: 600 1.05rem/1 'Barlow Condensed', sans-serif;
 .items li { display: flex; gap: 14px; align-items: center; }
 .items b { display: block; }
 
-/* Pausa e resultado */
 .screen--dialog { background: rgba(16, 24, 43, .6); display: grid; place-items: center; }
 .dialog { width: min(400px, 90vw); display: grid; gap: 12px; }
 .screen--results { display: flex; align-items: center; justify-content: flex-end; padding: var(--pad); }
@@ -163,7 +156,6 @@ kbd { display: inline-block; font: 600 1.05rem/1 'Barlow Condensed', sans-serif;
 .results-list small { opacity: .75; padding-right: 14px; }
 .results-list em { font-style: normal; text-align: right; }
 
-/* HUD */
 #hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; color: var(--paper); font: italic 700 1.3rem/1.1 'Barlow Condensed', sans-serif; padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); --o: var(--ink); }
 #hud b, #hud sup, #hud span, #hud-count, #hud-banner { paint-order: stroke fill; -webkit-text-stroke: 7px var(--ink); stroke-linejoin: round; }
 .hud-pos { position: absolute; left: 24px; top: 14px; }
@@ -198,7 +190,6 @@ kbd { display: inline-block; font: 600 1.05rem/1 'Barlow Condensed', sans-serif;
 @keyframes pop { from { transform: scale(1.7); opacity: 0; } }
 #hud-fps { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font-size: 1rem; background: var(--ink); padding: 3px 9px; border-radius: 5px; }
 
-/* Toque */
 #touch button { position: fixed; z-index: 6; width: 84px; height: 84px; border-radius: 24px; background: rgba(16, 24, 43, .5); border: 3px solid rgba(255, 248, 234, .75); color: var(--paper); font: italic 700 1.25rem/1 'Barlow Condensed', sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
 #touch svg { width: 44px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 #touch .is-down { background: var(--sun); color: var(--ink); }

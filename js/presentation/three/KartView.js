@@ -6,12 +6,11 @@ export const KART_SCALE = 1.22;
 const CHARGE = [0x6fd6ff, 0x6fd6ff, 0xffa53a, 0xff5ac8];
 let glowTex;
 
-/** Representação visual de um KartSim: lê o estado, nunca o altera. */
 export class KartView {
   constructor(sim, assets) {
     this.sim = sim;
     this.root = new THREE.Group();
-    this.tilt = new THREE.Group(); // inclinação do terreno
+    this.tilt = new THREE.Group();
     this.model = kartModel(sim.def, assets);
     this.model.scale.setScalar(KART_SCALE);
     const node = (n) => this.model.getObjectByName(n);
@@ -55,7 +54,6 @@ export class KartView {
     this.root.rotation.y = theta;
     this.model.rotation.y = this.yaw + this.spin;
 
-    // Inclinação: segue a rampa/ladeira no chão e a velocidade vertical no ar.
     const g0 = path.groundY(k.s - 1.2, k.lat), g1 = path.groundY(k.s + 1.2, k.lat);
     const slope = k.grounded ? Math.max(-0.5, Math.min(0.5, (g1 - g0) / 2.4)) : Math.max(-0.35, Math.min(0.3, k.vy * 0.025));
     this.pitch = damp(this.pitch, -slope, 12, dt);

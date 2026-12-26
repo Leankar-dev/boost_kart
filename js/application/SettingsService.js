@@ -19,9 +19,7 @@ const CHOICES = {
   quality: ['low', 'medium', 'high'], camera: ['near', 'normal', 'far'],
 };
 
-/** Caso de uso: consultar e alterar preferências (validadas, persistidas e observáveis). */
 export class SettingsService {
-  /** @param {import('./ports.js').KeyValueStore} store */
   constructor(store, overrides = {}) {
     this.store = store;
     this.defaults = { ...DEFAULTS, ...overrides };
@@ -33,13 +31,11 @@ export class SettingsService {
     this.values = this._sanitize({ ...this.values, [key]: value });
     this._commit(key);
   }
-  /** Associa uma tecla à ação, removendo-a de qualquer outra. */
   bindKey(action, code) {
     const keys = {};
     for (const [a, codes] of Object.entries(this.values.keys)) keys[a] = a === action ? [code] : codes.filter((c) => c !== code);
     this.set('keys', keys);
   }
-  /** Restaura tudo, menos a identidade do jogador (nome, kart e pista). */
   reset() {
     const { playerName, kartId, trackId } = this.values;
     this.values = this._sanitize({ playerName, kartId, trackId });

@@ -9,7 +9,6 @@ const $ = (id) => document.getElementById(id);
 export const css = (hex) => '#' + hex.toString(16).padStart(6, '0');
 
 const outlines = new Map();
-/** Desenho do traçado em SVG, calculado a partir da própria geometria da pista. */
 export function trackOutline(cfg) {
   if (!outlines.has(cfg.id)) {
     const p = new TrackPath(cfg), pts = p.samples.filter((_, i) => i % 6 === 0).map((s) => [-s.x, -s.z]);
@@ -21,7 +20,6 @@ export function trackOutline(cfg) {
 }
 const level = (n) => `<span class="level" role="img" aria-label="Dificuldade ${n} de 5">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 
-// ----------------------------------------------------------------- pilotos
 export function pilotsPage({ settings, onPreview }) {
   const grid = $('pilot-grid'), info = $('pilot-info'), name = $('player-name');
   const render = () => {
@@ -42,7 +40,6 @@ export function pilotsPage({ settings, onPreview }) {
   return () => { name.value = settings.get('playerName'); render(); };
 }
 
-// ------------------------------------------------------------------ pistas
 export function tracksPage({ settings, scoreboard }) {
   const list = $('track-list'), detail = $('track-detail');
   const render = () => {
@@ -63,7 +60,6 @@ export function tracksPage({ settings, scoreboard }) {
   return render;
 }
 
-// ------------------------------------------------------------------ placar
 const tabs = (root, items, cur) => { root.innerHTML = items.map(([id, label]) => `<button role="tab" data-tab="${id}" aria-selected="${id === cur}" class="${id === cur ? 'is-on' : ''}">${label}</button>`).join(''); };
 export function scoresPage({ settings, scoreboard }) {
   let cur;
@@ -82,7 +78,6 @@ export function scoresPage({ settings, scoreboard }) {
   return () => { cur = settings.get('trackId'); render(); };
 }
 
-// ----------------------------------------------------------- configurações
 const SECTIONS = {
   game: ['Jogo', [
     ['aiLevel', 'Ritmo dos rivais', 'choice', { relaxed: 'Relaxado', normal: 'Normal', competitive: 'Competitivo' }],
@@ -139,7 +134,6 @@ export function settingsPage({ settings, scoreboard, input }) {
   return () => { input.captureKey(null); render(); };
 }
 
-// -------------------------------------------------------------- como jogar
 const ITEM_HELP = { nitro: 'Turbo forte na hora. Guarde para retas.', oil: 'Deixa uma poça atrás de você.', disc: 'Dispara reto e quica nas muretas.', seeker: 'Persegue o kart logo à frente.', shield: 'Seis segundos sem sofrer golpes.' };
 export function howtoPage({ settings }) {
   return () => {
@@ -155,7 +149,6 @@ export function howtoPage({ settings }) {
   };
 }
 
-// -------------------------------------------------------------- resultados
 export function renderResults(r, track) {
   const title = ['Vitória!', 'Segundo lugar', 'Terceiro lugar'][r.position - 1] ?? `${r.position}º lugar`;
   const badges = [r.isRecord && 'Novo recorde da pista', r.isBestLap && 'Melhor volta da pista', !r.isRecord && r.place && `${r.place}º melhor tempo no placar`].filter(Boolean);

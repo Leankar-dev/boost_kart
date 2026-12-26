@@ -1,4 +1,3 @@
-"""Gera todas as texturas do jogo (Pillow + NumPy). Uso: python tools/gen_textures.py"""
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -13,7 +12,6 @@ def rgb(h):
 
 
 def noise(h, w, beta, seed, stretch=1.0):
-    """Ruído fractal por FFT: periódico nas duas direções, logo repete sem emendas."""
     rng = np.random.default_rng(seed)
     fy = np.fft.fftfreq(h)[:, None] * h
     fx = np.fft.fftfreq(w)[None, :] * w * stretch
@@ -42,7 +40,6 @@ def save(arr, name, q=88):
     print("ok", name)
 
 
-# ------------------------------------------------------------------ solo
 def ground(name, dark, mid, light, speck=None, seed=1):
     n1, n2, n3 = noise(512, 512, 1.5, seed), noise(512, 512, .7, seed + 1), noise(512, 512, .1, seed + 2)
     img = mix(rgb(dark), rgb(mid), smooth(.2, .6, n1 * .6 + n2 * .4))
@@ -58,7 +55,6 @@ ground("costa", "#e2c489", "#efd7a0", "#f8e7bd", "#fff6df", 20)
 ground("canion", "#b5633a", "#cd7b4a", "#de9660", "#8f4a2e", 30)
 ground("pico", "#d3e0ee", "#e8f0f8", "#fbfdff", None, 40)
 
-# Cidade: lajes de concreto com juntas
 y, x = np.mgrid[0:512, 0:512]
 slab = mix(rgb("#4a4a60"), rgb("#5b5b74"), noise(512, 512, 1.2, 50))
 tone = np.random.default_rng(5).uniform(.88, 1.1, (4, 4))
@@ -68,7 +64,6 @@ slab[joint] *= .6
 save(slab, "ground_neon.jpg")
 
 
-# -------------------------------------------------------------- asfalto
 def road(name, base, line, dash, seed, glow=False, grit=.2):
     S = 1024
     x = (np.arange(S)[None, :] + .5) / S * np.ones((S, 1))
@@ -76,7 +71,7 @@ def road(name, base, line, dash, seed, glow=False, grit=.2):
     n = noise(S, S, 1.1, seed)
     fine = noise(S, S, 0, seed + 1)
     img = rgb(base) * (0.9 + n[..., None] * .2) * (1 - grit / 2 + fine[..., None] * grit)
-    for c in (.3, .7):  # faixas escurecidas por onde passam os pneus
+    for c in (.3, .7):
         img *= (1 - .13 * np.exp(-((x - c) / .07) ** 2))[..., None]
     cracks = smooth(.012, .0, np.abs(noise(S, S, 1.4, seed + 2) - .5)) * smooth(.55, .8, noise(S, S, 1.6, seed + 3))
     img *= (1 - cracks * .3)[..., None]
@@ -100,7 +95,6 @@ road("pico", "#667384", "#ffffff", "#ff8a3c", 130)
 road("neon", "#33334a", "#2ff0df", "#ffb02e", 140, glow=True)
 
 
-# -------------------------------------------------- faixas e elementos
 def stripes(name, a, b):
     img = np.where((np.arange(128)[:, None] < 64)[..., None] * np.ones((1, 32, 1)), rgb(a), rgb(b))
     img = img * (.93 + noise(128, 32, .8, 3)[..., None] * .1)
@@ -116,7 +110,6 @@ stripes("neon", "#ff3d7f", "#22223a")
 checker = np.indices((8, 8)).sum(0) % 2
 save(np.kron(checker, np.ones((32, 32)))[..., None] * np.ones(3) * 225 + 20, "checker.png")
 
-# Pad de turbo: divisas apontando para cima (sentido da pista)
 S = 256
 im = Image.new("RGBA", (S * 2, S * 2), (255, 92, 20, 255))
 d = ImageDraw.Draw(im)
@@ -132,7 +125,6 @@ for k in range(-2, 8):
     d.polygon([(k * 128, 512), (k * 128 + 64, 512), (k * 128 + 64 + 256, 0), (k * 128 + 256, 0)], fill=(255, 122, 26))
 im.resize((256, 256), Image.LANCZOS).save(OUT / "ramp.png", optimize=True)
 
-# Gelo com borda irregular em alfa
 n = noise(512, 512, 1.5, 60)
 yy, xx = np.mgrid[-1:1:512j, -1:1:512j]
 r = np.maximum(np.abs(xx), np.abs(yy)) ** 3 + (n - .5) * .55
@@ -140,14 +132,12 @@ veins = smooth(.02, 0, np.abs(noise(512, 512, 1.3, 61) - .5))
 col = mix(mix(rgb("#8fd0f0"), rgb("#c9eefc"), n), rgb("#ffffff"), veins * .8)
 save(np.dstack([col, smooth(.95, .75, r) * 225]), "ice.png")
 
-# Mapa de normais da água
 h = noise(256, 256, 1.4, 70)
 gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 7
 gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 7
 nz = 1 / np.sqrt(gx ** 2 + gy ** 2 + 1)
 save(np.dstack([-gx * nz, -gy * nz, nz]) * 127.5 + 127.5, "water_normal.png")
 
-# Partícula e sombra de contato
 yy, xx = np.mgrid[-1:1:64j, -1:1:64j]
 r = np.hypot(xx, yy)
 white = np.ones((64, 64, 3)) * 255
@@ -157,9 +147,7 @@ r = np.maximum(np.abs(xx) ** 3 + np.abs(yy) ** 3, 0) ** (1 / 3)
 save(np.dstack([np.zeros((128, 128, 3)), smooth(1, .35, r) * 150]), "shadow.png")
 
 
-# ------------------------------------------------------------------ céus
 def sky(name, top, mid, horizon, cloud, cover, az, el, sun, layers, seed, stars=False, sun_size=.035):
-    """Panorama equirretangular. az/el (radianos) devem bater com env.sun em tracks.js."""
     H, W = 1024, 2048
     v = np.arange(H)[:, None] / H
     alt = (.5 - v) * np.pi * np.ones((1, W))
@@ -182,16 +170,15 @@ def sky(name, top, mid, horizon, cloud, cover, az, el, sun, layers, seed, stars=
         img = mix(img, mix(rgb(cloud), rgb(cloud) * .86, shade), c * .92)
     img = mix(img, np.array([255., 255, 250]), smooth(sun_size, sun_size * .75, ang))
 
-    # Silhuetas em camadas, da mais distante para a mais próxima
     for i, (color, base, amp, beta, step) in enumerate(layers):
         r1 = noise(4, W, beta, seed + 20 + i)[0]
-        if step:  # platôs / prédios
+        if step:
             blocks = np.repeat(np.random.default_rng(seed + i).random(W // step), step)[:W]
             r1 = np.round(blocks * 5) / 5 if beta > 1 else blocks
         ridge = (base + amp * r1)[None, :]
         m = smooth(-.004, .004, ridge - alt)
         img = mix(img, rgb(color), m * (alt > -.02))
-        if stars and step:  # janelas acesas na cidade distante
+        if stars and step:
             win = (np.arange(H)[:, None] % 6 < 2) & (np.arange(W)[None, :] % 7 < 3)
             lit = np.random.default_rng(seed + 9 + i).random((H // 6 + 1, W // 7 + 1))[np.arange(H)[:, None] // 6, np.arange(W)[None, :] // 7] > .72
             img = mix(img, rgb("#ffc56b"), (m > .9) * (alt > .01) * win * lit * .7)

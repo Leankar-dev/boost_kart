@@ -1,4 +1,3 @@
-// Composition root: único lugar que conhece todas as camadas e liga portas a implementações.
 import { SettingsService } from './application/SettingsService.js';
 import { ScoreboardService } from './application/ScoreboardService.js';
 import { LocalStore } from './infrastructure/LocalStore.js';
@@ -22,7 +21,7 @@ try {
     stage: new Stage(document.getElementById('game-canvas'), settings),
     assets: new AssetLibrary(),
   });
-  if (new URLSearchParams(location.search).has('debug')) window.game = game; // usado por tools/
+  if (new URLSearchParams(location.search).has('debug')) window.game = game;
   await game.boot();
 } catch (err) {
   console.error(err);

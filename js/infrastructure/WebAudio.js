@@ -1,6 +1,5 @@
 const SFX = ['engine', 'drift', 'boost', 'pickup', 'hit', 'wall', 'bump', 'land', 'count', 'go', 'shot', 'drop', 'shield', 'charge', 'click', 'move', 'lap'];
 
-/** AudioPort com Web Audio. Só inicia após o primeiro gesto, como os navegadores exigem. */
 export class WebAudio {
   constructor(settings, base = 'assets/audio/') {
     this.settings = settings; this.base = base;
@@ -43,7 +42,6 @@ export class WebAudio {
     src.connect(g).connect(this.sfx);
     return { src, g };
   }
-  /** `gap` evita empilhar o mesmo som em contatos contínuos. */
   async play(name, { volume = 1, rate = 1, gap = 0.05 } = {}) {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
@@ -68,7 +66,6 @@ export class WebAudio {
     src.connect(g).connect(this.bgm); src.start();
     this.track = { src, g };
   }
-  /** Motor e pneus contínuos; `null` silencia. */
   vehicle(k) {
     if (!this.engine || !this.skid) return;
     const t = this.ctx.currentTime, r = k ? Math.abs(k.speed) / k.maxSpeed : 0;

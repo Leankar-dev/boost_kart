@@ -3,7 +3,6 @@ import { clamp, damp, dampAngle, lerp, smoothstep } from '../../domain/shared/ma
 
 const DIST = { near: [6.6, 2.9], normal: [8.2, 3.7], far: [10.6, 5] };
 
-/** Câmera de perseguição, com modos de apresentação (menu, grid e chegada). */
 export class CameraRig {
   constructor(settings) {
     this.settings = settings;
@@ -12,7 +11,6 @@ export class CameraRig {
   }
   kick(v) { if (this.settings.get('shake')) this.shake = Math.max(this.shake, v); }
 
-  /** mode: 'chase' | 'intro' (0..1 em `k`) | 'orbit' */
   update(dt, view, mode, k = 0) {
     const s = view.sim, p = view.pos, cam = this.camera;
     this.time += dt;
@@ -31,7 +29,7 @@ export class CameraRig {
 
     const boost = s.boostTime > 0 ? 1 : 0, ratio = clamp(s.speed / s.maxSpeed, 0, 1.3);
     this.pull = damp(this.pull ?? 0, boost, 4, dt);
-    const swing = mode === 'intro' ? (1 - smoothstep(0, 1, k)) * 2.7 : 0; // gira da frente para trás do kart
+    const swing = mode === 'intro' ? (1 - smoothstep(0, 1, k)) * 2.7 : 0;
     const a = this.angle + swing, d = dist + this.pull * 0.9;
     cam.position.set(p.x - Math.sin(a) * d, this.y + height - swing * 0.5, p.z - Math.cos(a) * d);
     const ahead = lerp(5.5, 0, Math.min(1, swing));
@@ -43,7 +41,6 @@ export class CameraRig {
     this._fov(damp(cam.fov, 58 + ratio * 8 + this.pull * 9, 5, dt));
   }
   _fov(v) {
-    // Em telas em pé abre o campo de visão para não perder as laterais da pista.
     this.camera.fov = this.camera.aspect < 1 ? Math.min(88, v * 1.25) : v;
     this.camera.updateProjectionMatrix();
     this.camera.fov = v;

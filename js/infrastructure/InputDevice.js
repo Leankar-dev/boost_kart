@@ -1,6 +1,5 @@
 const PAD = { accelerate: [0, 7], brake: [1, 6], drift: [5, 4], item: [2, 3], reset: [8], pause: [9] };
 
-/** Une teclado, gamepad e toque em uma única leitura de controles. */
 export class InputDevice {
   constructor(settings) {
     this.settings = settings;
@@ -20,7 +19,6 @@ export class InputDevice {
     addEventListener('keyup', (e) => this.down.delete(e.code));
     addEventListener('blur', () => this.release());
   }
-  /** `active` = corrida em andamento (bloqueia rolagem e solta teclas presas). */
   setActive(v) { this.active = v; this.release(); }
   release() { this.down.clear(); this.touch.clear(); this.itemQueued = false; }
   captureKey(cb) { this.capture = cb; }
@@ -41,7 +39,6 @@ export class InputDevice {
     }
   }
 
-  /** Chamado uma vez por quadro: detecta bordas dos botões do gamepad. */
   poll() {
     const gp = [...(navigator.getGamepads?.() ?? [])].find((g) => g?.connected);
     this.pad = gp;

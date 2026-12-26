@@ -31,7 +31,7 @@ As dependências apontam sempre para dentro; `tests/architecture.test.mjs` falha
 ```
 js/
   domain/          regras puras: física, corrida, IA, traçado, catálogos (sem DOM, sem three.js)
-  application/     casos de uso: RaceSession, SettingsService, ScoreboardService + ports.js
+  application/     casos de uso: RaceSession, SettingsService, ScoreboardService
   infrastructure/  implementações das portas: localStorage, Web Audio, teclado/gamepad/toque
   presentation/    three/ (cenas 3D), ui/ (telas e HUD), GameController (fluxo)
   main.js          composition root: único lugar que conhece todas as camadas
@@ -42,6 +42,15 @@ js/
 - **Projéteis, itens e IA usam coordenadas de pista** (`s` = metros percorridos, `lat` = lateral), o que dispensa colisão com a malha 3D.
 
 O patrocínio (LEANKAR.DEV) fica em `domain/catalog/sponsors.js`; a arte dos adesivos e outdoors sai de `node tools/gen-ui.mjs ads`.
+
+Contratos que a aplicação espera das camadas externas, injetados em `main.js`:
+
+| Porta | Métodos | Implementação |
+|---|---|---|
+| Armazenamento | `load(key)`, `save(key, value)` | `LocalStore` |
+| Entrada | `readControls()` → `{ throttle, steer, drift, useItem }` | `InputDevice` |
+| Áudio | `play(name, opts)`, `music(name)`, `vehicle(kart)` | `WebAudio` |
+| Ouvinte da corrida | `onRaceEvent(type, kart, data)` | `Hud`, `RaceView`, `GameController` |
 
 Para criar uma pista: adicione uma entrada em `domain/catalog/tracks.js`, a receita em `presentation/three/scenery.js` e as texturas em `tools/gen_textures.py`. Os testes validam raio mínimo, separação entre trechos e pouso das rampas.
 

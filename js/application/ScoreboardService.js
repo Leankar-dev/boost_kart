@@ -1,9 +1,7 @@
 const KEY = 'scores';
 const LIMIT = 10;
 
-/** Caso de uso: registrar corridas e consultar o placar de cada pista. */
 export class ScoreboardService {
-  /** @param {import('./ports.js').KeyValueStore} store */
   constructor(store, now = () => Date.now()) {
     this.store = store; this.now = now;
     const saved = store.load(KEY);
@@ -11,7 +9,6 @@ export class ScoreboardService {
   }
   _track(id) { return (this.data.tracks[id] ??= { races: [], bestLap: null, wins: 0, played: 0 }); }
 
-  /** Retorna { place, isRecord, isBestLap }; `place` é 0 quando fica fora do top 10. */
   record(trackId, { name, kartId, time, bestLap, position }) {
     const t = this._track(trackId);
     const entry = { name, kartId, time, bestLap, position, date: this.now() };

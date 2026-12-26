@@ -5,12 +5,7 @@ import { Race, STEP } from '../domain/race/Race.js';
 const PLAYER_SLOT = 3;
 const SNAPSHOT = ['x', 'y', 'z', 'theta', 'moveDir'];
 
-/** Caso de uso: conduzir uma corrida do grid ao resultado, com pausa e passo fixo. */
 export class RaceSession {
-  /**
-   * @param {{ track: object, settings: object, input?: import('./ports.js').InputPort, demo?: boolean }} opts
-   * `demo` cria uma corrida só de bots, sem fim, para o fundo do menu.
-   */
   constructor({ track, settings, input = null, demo = false }) {
     this.track = track; this.input = input; this.demo = demo; this.settings = settings;
     this.path = new TrackPath(track);
@@ -40,7 +35,6 @@ export class RaceSession {
   }
   resetPlayer() { if (this.race.phase === 'racing' && !this.player.finished) this.race.respawn(this.player); }
 
-  /** Encerra a corrida, completa os tempos dos bots e registra o jogador no placar. */
   finish(scoreboard) {
     this.race.fastForward();
     const p = this.player, bestLap = Math.min(...p.lapTimes);

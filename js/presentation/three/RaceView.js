@@ -10,7 +10,6 @@ const DUST = { vale: 0x9a8a5a, costa: 0xeed9a6, canion: 0xd08a5c, pico: 0xf4faff
 const SPARK = [0x6fd6ff, 0x6fd6ff, 0xffa53a, 0xff5ac8];
 const CONFETTI = [0xff5a1f, 0xffc21a, 0x12c4b8, 0xfff8ea, 0x1467d8];
 
-/** Cena 3D completa de uma corrida. Observa a sessão e recebe seus eventos. */
 export class RaceView {
   constructor(session, assets, stage, settings) {
     this.session = session; this.assets = assets; this.settings = settings; this.stage = stage;
@@ -136,7 +135,6 @@ export class RaceView {
     else this.rig.update(dt, f, 'chase');
     this.snow?.update(time, this.camera);
 
-    // A área de sombra acompanha o foco em passos, evitando tremulação nas bordas.
     const snap = (n) => Math.round(n / 6) * 6;
     this.sun.target.position.set(snap(f.pos.x + Math.sin(f.heading) * 22), snap(f.pos.y), snap(f.pos.z + Math.cos(f.heading) * 22));
     this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 150);

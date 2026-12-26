@@ -1,4 +1,3 @@
-/** KeyValueStore sobre localStorage. Se ele falhar (modo privado, cota), segue em memória. */
 export class LocalStore {
   constructor(prefix = 'boost-kart:') { this.prefix = prefix; this.memory = new Map(); }
   load(key) {
@@ -9,6 +8,6 @@ export class LocalStore {
   }
   save(key, value) {
     this.memory.set(key, value);
-    try { localStorage.setItem(this.prefix + key, JSON.stringify(value)); } catch { /* mantém em memória */ }
+    try { localStorage.setItem(this.prefix + key, JSON.stringify(value)); } catch { }
   }
 }

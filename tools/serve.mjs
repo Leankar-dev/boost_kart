@@ -1,4 +1,3 @@
-// Servidor estático mínimo (sem dependências), só para uso local. Uso: npm start [-- porta]
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';

@@ -6,7 +6,6 @@ const $ = (id) => document.getElementById(id);
 const ICONS = Object.values(ITEMS).map((i) => i.icon);
 const HIT_TEXT = { oil: 'Óleo na pista!', disc: 'Disco em cheio!', seeker: 'Rastreador acertou!', shield: 'Bateu no escudo!', hazard: 'Olha a pista!' };
 
-/** Painel da corrida. Só toca no DOM quando um valor muda. */
 export class Hud {
   constructor() {
     this.root = $('hud'); this.cache = {};
@@ -60,7 +59,6 @@ export class Hud {
     this._set('hud-speed', String(Math.round(k.kmh)));
     this._set('hud-order', race.standings.map((o) => `<li class="${o.isPlayer ? 'me' : ''}"><i style="--c:${css(o.def.color)}"></i>${esc(o.name)}</li>`).join(''), 'innerHTML');
 
-    // Roleta: troca o ícone rapidamente até revelar o item sorteado.
     const icon = !k.item ? '' : k.itemRoll > 0 ? ICONS[Math.floor(k.itemRoll * 14) % ICONS.length] : ITEMS[k.item].icon;
     this._set('hud-item-img', !icon, 'hidden');
     if (icon) this._set('hud-item-img', new URL(icon, document.baseURI).href, 'src');

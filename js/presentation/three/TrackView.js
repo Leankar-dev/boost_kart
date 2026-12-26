@@ -2,18 +2,17 @@ import * as THREE from 'three';
 import { clamp, lerp, makeRng, mod, smoothstep } from '../../domain/shared/math.js';
 import { SCENERY } from './scenery.js';
 
-const RAIL = 1.1;      // folga entre o limite do kart (centro) e a mureta
+const RAIL = 1.1;
 const TERRAIN = 1100, CELLS = 210;
-const BLOCK = 150;     // lado dos blocos de instâncias
+const BLOCK = 150;
 
-/** Constrói a malha da pista, o relevo e o cenário a partir do TrackPath. */
 export class TrackView {
   constructor(path, assets, { density = 1 } = {}) {
     this.path = path; this.cfg = path.cfg; this.env = path.cfg.env; this.assets = assets; this.density = density;
     this.group = new THREE.Group();
     this.rng = makeRng(this.cfg.id);
     this.animated = [];
-    this.solids = []; // áreas ocupadas, que o cenário aleatório deve evitar
+    this.solids = [];
     this._terrain();
     this._road();
     this._features();
@@ -23,18 +22,13 @@ export class TrackView {
     this._scenery();
   }
 
-  // --------------------------------------------------------------- extrusão
-  /**
-   * Varre um perfil [[lat, altura], ...] ao longo da pista. `profile` pode ser função de s.
-   * Cada segmento do perfil tem vértices próprios, o que mantém as arestas vivas.
-   */
   _sweep(profile, material, { from = 0, len = this.path.length, tile = 10, skip = null, shadow = true, cap = false } = {}) {
     const p = this.path, n = Math.max(2, Math.ceil(len / p.ds)), at = typeof profile === 'function' ? profile : () => profile;
     const m = at(from).length, pos = [], uv = [], idx = [], c = {};
     for (let i = 0; i <= n; i++) {
       const s = from + (len * i) / n, prof = at(s);
       p.at(s, c);
-      const inner = 0.94 / Math.max(Math.abs(c.curv), 1e-4); // não deixa a fita dobrar por dentro da curva
+      const inner = 0.94 / Math.max(Math.abs(c.curv), 1e-4);
       for (let j = 0; j < m - 1; j++) for (const [k, u] of [[j, 0], [j + 1, 1]]) {
         let [lat, h] = prof[k];
         if (lat * c.curv < 0) lat = clamp(lat, -inner, inner);
@@ -50,7 +44,7 @@ export class TrackView {
         idx.push(a, b, d, b, e, d);
       }
     }
-    if (cap) { // fecha a traseira (rampas)
+    if (cap) {
       const o = pos.length / 3, end = at(from + len);
       p.at(from + len, c);
       end.forEach(([lat, h]) => { pos.push(c.x + c.nx * lat, c.y + h, c.z + c.nz * lat); uv.push(0, 0); });
@@ -114,7 +108,7 @@ export class TrackView {
     line.repeat.set(Math.round(p.cfg.width / 4), 1);
     this._sweep([[-h, 0.03], [h, 0.03]], new THREE.MeshStandardMaterial({ map: line, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), { from: -1.6, len: 3.2, tile: 3.2 });
     const s0 = p.at(0), g = new THREE.Group();
-    g.position.set(s0.x, s0.y, s0.z); g.rotation.y = s0.heading + Math.PI; // a faixa encara quem chega
+    g.position.set(s0.x, s0.y, s0.z); g.rotation.y = s0.heading + Math.PI;
     const x = p.wall + RAIL + 1.4;
     for (const k of [-1, 1]) { const leg = A.model('arch_leg'); leg.position.x = k * x; g.add(leg); }
     const banner = new THREE.MeshStandardMaterial({ map: A.tex('banner.png'), roughness: 0.6 });
@@ -123,12 +117,10 @@ export class TrackView {
     beam.position.y = 9.4; beam.castShadow = true;
     g.add(beam);
     this.group.add(g);
-    // Vagas do grid
     const slot = new THREE.MeshBasicMaterial({ color: this.env.night ? 0xcfd6ff : 0xffffff, transparent: true, opacity: 0.75, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     for (let i = 0; i < 6; i++) { const q = p.gridSlot(i); this._sweep([[q.lat - 1.3, 0.03], [q.lat + 1.3, 0.03]], slot, { from: q.s + 1.8, len: 0.25, shadow: false }); }
   }
 
-  // ----------------------------------------------------------------- relevo
   _terrain() {
     const { path: p, env, rng } = this, n = CELLS + 1, cell = TERRAIN / CELLS;
     const S = p.samples.filter((_, i) => i % 3 === 0);
@@ -137,7 +129,6 @@ export class TrackView {
     const pos = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2), col = new Float32Array(n * n * 3);
     for (let j = 0, i = 0; j < n; j++) for (let k = 0; k < n; k++, i++) {
       const x = -TERRAIN / 2 + k * cell, z = -TERRAIN / 2 + j * cell;
-      // Altura = média das amostras da pista ponderada por 1/d^6 (o trecho mais próximo domina).
       let best = Infinity, sw = 0, sy = 0;
       for (const s of S) {
         const q = (s.x - x) ** 2 + (s.z - z) ** 2;
@@ -181,11 +172,6 @@ export class TrackView {
     return lerp(lerp(field[q], field[q + 1], u), lerp(field[q + n], field[q + n + 1], u), v);
   }
 
-  // ---------------------------------------------------------------- cenário
-  /**
-   * Instancia em blocos do terreno. Um InstancedMesh único seria desenhado inteiro sempre que
-   * qualquer cópia aparecesse; em blocos, a câmera e a luz descartam o que está fora de vista.
-   */
   _instances(name, list) {
     const blocks = new Map();
     for (const o of list) {
@@ -223,7 +209,7 @@ export class TrackView {
   }
   _scenery() {
     const S = SCENERY[this.cfg.id], { path: p } = this;
-    for (const [i, side] of [[0, 1], [1, -1]]) { // arquibancadas na reta de largada
+    for (const [i, side] of [[0, 1], [1, -1]]) {
       const s = i ? 30 : -14, off = p.wall + 7, w = p.toWorld(s, side * off);
       const y = this._sample(this.heights, w.x, w.z) - 0.1;
       this.solids.push({ x: w.x + w.nx * side * 4, z: w.z + w.nz * side * 4, r: 12 });
@@ -249,7 +235,6 @@ export class TrackView {
       this._instances('street_lamp', list);
     }
   }
-  /** Placas e pneus por fora das curvas fechadas: avisam o jogador antes de precisar frear. */
   _corners() {
     const { path: p } = this, tyres = [], signs = { l: [], r: [] };
     for (let s = 0; s < p.length; s += 6) {
@@ -263,7 +248,6 @@ export class TrackView {
     this._instances('corner_sign_l', signs.l); this._instances('corner_sign_r', signs.r);
   }
 
-  /** Outdoors por fora das curvas mais fortes, virados para quem se aproxima. */
   _billboards(max = 6) {
     const { path: p } = this, spots = [];
     const peaks = p.samples.map((q, i) => ({ s: i * p.ds, c: q.curv })).sort((a, b) => Math.abs(b.c) - Math.abs(a.c));
@@ -283,7 +267,6 @@ export class TrackView {
       panel.position.set(o.x, o.y, o.z); panel.rotation.y = o.ry; panel.scale.setScalar(o.size);
       this.group.add(panel);
       this.solids.push({ x: o.x, z: o.z, r: 9 });
-      // Mantém limpo o corredor entre o outdoor e a pista
       this.solids.push({ x: o.x + Math.sin(o.ry) * 9, z: o.z + Math.cos(o.ry) * 9, r: 6 });
     }
     this._instances('billboard', spots.map((o) => ({ x: o.x, y: o.y, z: o.z, ry: o.ry, s: o.size })));

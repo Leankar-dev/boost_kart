@@ -1,14 +1,8 @@
 import { clamp, lerp, mod, wrapAngle } from '../shared/math.js';
 import { ClosedCurve } from './ClosedCurve.js';
 
-/** Distância entre a borda do asfalto e a mureta. */
 export const SHOULDER = 4.6;
 
-/**
- * Geometria matemática da pista (sem malhas). Trabalha em coordenadas de pista:
- *   s   = metros percorridos a partir da largada
- *   lat = deslocamento lateral (positivo = direita)
- */
 export class TrackPath {
   constructor(cfg) {
     this.cfg = cfg;
@@ -28,7 +22,6 @@ export class TrackPath {
       const tx = dx / l, tz = dz / l;
       return { x: p.x, y: p.y, z: p.z, tx, tz, nx: -tz, nz: tx, heading: Math.atan2(tx, tz), curv: 0 };
     });
-    // Curvatura (rad/m), positiva = curva à esquerda.
     const w = 3;
     this.samples.forEach((s, i) => {
       const a = this.samples[mod(i - w, n)], b = this.samples[(i + w) % n];
@@ -43,7 +36,6 @@ export class TrackPath {
     this.itemRows = cfg.itemRows.map((t) => t * L);
   }
 
-  /** Amostra interpolada; `s` pode ser qualquer valor (dá a volta). */
   at(s, out = {}) {
     const f = mod(s, this.length) / this.ds;
     const i = Math.floor(f) % this.count, k = f - Math.floor(f);
@@ -64,7 +56,6 @@ export class TrackPath {
 
   curvAt(s) { return this.samples[Math.floor(mod(s, this.length) / this.ds) % this.count].curv; }
 
-  /** Mundo -> pista. `hint` (índice anterior) restringe a busca, evitando saltar de trecho. */
   locate(x, z, hint = -1) {
     const n = this.count;
     let best = 0, bestD = Infinity;

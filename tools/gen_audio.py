@@ -1,4 +1,3 @@
-"""Sintetiza todos os sons e músicas do jogo (NumPy). Uso: python tools/gen_audio.py"""
 import wave
 from pathlib import Path
 import numpy as np
@@ -25,7 +24,6 @@ def tri(p): return 2 * np.abs(saw(p)) - 1
 
 
 def band(x, lo, hi):
-    """Filtro passa-faixa circular (FFT), então loops continuam sem emendas."""
     s, f = np.fft.rfft(x), np.fft.rfftfreq(len(x), 1 / SR)
     return np.fft.irfft(s / (1 + (f / hi) ** 4) * (1 - 1 / (1 + (f / max(lo, 1)) ** 4)), len(x))
 
@@ -34,8 +32,7 @@ def nz(t): return rng.standard_normal(len(t))
 def env(t, a=.005, d=6.): return np.minimum(t / a, 1) * np.exp(-t * d) * np.clip((t[-1] - t) / .01, 0, 1)
 
 
-# ---- efeitos ----
-t = T(1.0)  # 1 s com frequências inteiras = loop perfeito
+t = T(1.0)
 eng = sum(np.sin(2 * np.pi * 45 * k * t + k * k) / k ** .8 for k in range(1, 16)) * (1 + .35 * np.sin(2 * np.pi * 15 * t))
 save("engine", band(eng, 40, 1400) + band(nz(t), 200, 900) * .3, .7)
 save("drift", band(nz(t), 900, 2600) + band(nz(t), 300, 700) * .4 + .3 * np.sin(2 * np.pi * 720 * t + 2 * np.sin(2 * np.pi * 11 * t)), .6)
@@ -56,7 +53,6 @@ t = T(.05); save("move", np.sin(phase(720, t)) * env(t, .002, 60), .5)
 t = T(.6); save("lap", sum(np.where(t >= i * .12, np.sin(phase(f, t)) * np.exp(-np.clip(t - i * .12, 0, 9) * 7), 0) for i, f in enumerate((784, 1175))))
 
 
-# ---- música: sequenciador simples; as caudas dão a volta para o loop fechar ----
 def hz(m): return 440 * 2 ** ((m - 69) / 12)
 
 
@@ -95,7 +91,7 @@ def song(name, bpm, root, prog, lead, wave_lead, bass_pat, kick, snare, hat, swi
                 k = int(c, 16)
                 m = root + 12 + scale[k % len(scale)] + 12 * (k // len(scale))
                 put(note(m, step * 4, wave_lead, 5), at, .30)
-                put(note(m, step * 4, wave_lead, 6), at + step * 3, .09)  # eco
+                put(note(m, step * 4, wave_lead, 6), at + step * 3, .09)
         for iv in (0, 3 if minor else 4, 7):
             t = T(spb * 4)
             put(tri(phase(hz(base + iv), t)) * np.minimum(t / .08, 1) * np.minimum((t[-1] - t) / .15, 1), bar * 16 * step, pad)

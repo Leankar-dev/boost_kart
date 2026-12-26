@@ -4,7 +4,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 
 const ROOT = resolve('js');
-// Camada -> camadas que ela pode importar. main.js é o composition root e pode tudo.
 const ALLOWED = {
   domain: ['domain'],
   application: ['domain', 'application'],

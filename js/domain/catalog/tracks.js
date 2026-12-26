@@ -1,6 +1,3 @@
-// Definição das 5 pistas. Pontos de controle: [x, z, altura].
-// Posições ao longo da pista usam fração de volta (0..1); posições laterais usam
-// fração da meia-largura (-1 = borda esquerda, 1 = borda direita).
 export const TRACKS = [
   {
     id: 'vale', name: 'Vale Verde', difficulty: 1, difficultyLabel: 'Iniciante',

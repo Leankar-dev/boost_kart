@@ -8,11 +8,10 @@ import { Screens } from './ui/Screens.js';
 import { Hud } from './ui/Hud.js';
 import { howtoPage, pilotsPage, renderResults, scoresPage, settingsPage, tracksPage } from './ui/pages.js';
 
-const PAGES_OPAQUE = ['tracks', 'scores', 'settings', 'howto', 'loading']; // cobrem a cena: não vale renderizar
+const PAGES_OPAQUE = ['tracks', 'scores', 'settings', 'howto', 'loading'];
 const VIDEO_KEYS = ['quality', 'shadows', 'bloom', '*'];
 const $ = (id) => document.getElementById(id);
 
-/** Orquestra telas, sessão e cenas. Todas as dependências chegam por injeção. */
 export class GameController {
   constructor({ settings, scoreboard, audio, input, stage, assets }) {
     Object.assign(this, { settings, scoreboard, audio, input, stage, assets });
@@ -30,7 +29,6 @@ export class GameController {
     input.bindTouch($('touch'));
     this.touch = matchMedia('(pointer: coarse)').matches;
     settings.subscribe((_, key) => { if (VIDEO_KEYS.includes(key)) stage.apply(); });
-    // Trocar de aba no meio da corrida pausa em vez de continuar sem o jogador.
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.mode === 'race' && !this.session.paused && !this.session.player.finished) this.togglePause(); });
   }
 
@@ -45,11 +43,9 @@ export class GameController {
     bar.style.transform = 'scaleX(0)'; text.textContent = `Preparando ${track.name}`;
     this.screens.set('loading');
     await this.assets.load(need, (p) => { bar.style.transform = `scaleX(${p})`; });
-    // Deixa a tela pintar antes de montar a cena, que ocupa a thread principal.
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
   }
 
-  // --------------------------------------------------------------- cenas
   _useSession(session) {
     this.view?.dispose();
     this.session = session;
@@ -82,7 +78,6 @@ export class GameController {
     this.screens.set(null);
   }
 
-  // --------------------------------------------------------------- ações
   action(name, button) {
     if (name === 'race') this.race(getTrack(this.settings.get('trackId')));
     if (name === 'race-track') this.race(getTrack(button.dataset.track));
@@ -95,7 +90,7 @@ export class GameController {
     if (this.mode !== 'race') { this.screens.back(); return; }
     if (this.session.player.finished) return;
     if (this.session.paused) {
-      if (this.screens.stack.length > 1) { this.screens.back(); return; } // Esc em Configurações volta à pausa
+      if (this.screens.stack.length > 1) { this.screens.back(); return; }
       this.session.paused = false; this.input.setActive(true); this.screens.set(null);
     } else {
       this.session.paused = true; this.input.setActive(false); this.audio.vehicle(null); this.screens.set('pause');
@@ -114,7 +109,6 @@ export class GameController {
     this.screens.set('results');
   }
 
-  /** Eventos da corrida -> sons. Os dos rivais tocam mais baixo conforme a distância. */
   onRaceEvent(type, k, d) {
     const p = this.session.player, a = this.audio;
     const volume = !k || k === p ? 1 : Math.max(0, 0.5 - Math.hypot(k.x - p.x, k.z - p.z) / 90);
@@ -127,7 +121,6 @@ export class GameController {
     else if (['count', 'go', 'boost', 'pickup', 'hit', 'wall', 'land'].includes(type)) a.play(type, { volume: volume * 0.8 });
   }
 
-  // ---------------------------------------------------------------- laço
   _tick(now) {
     requestAnimationFrame((t) => this._tick(t));
     const dt = Math.min((now - this.last) / 1000, 0.1);

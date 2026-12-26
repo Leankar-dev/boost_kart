@@ -34,7 +34,7 @@ test('sessão: pausa congela a corrida e o resultado vai ao placar', () => {
   const s = new RaceSession({ track: TRACKS[0], settings, input: { readControls: () => ({ throttle: 1, steer: 0, drift: false, useItem: false }) } });
   s.paused = true; s.update(0.1); assert.equal(s.race.elapsed, 0);
   s.paused = false;
-  const p = s.player, bot = s.race.drivers.get(p); // o piloto automático dirige pelo jogador
+  const p = s.player, bot = s.race.drivers.get(p);
   s.input = { readControls: () => bot.think(1 / 60, s.race) };
   for (let i = 0; i < 60 * 200 && !p.finished; i++) s.update(1 / 60);
   assert.ok(p.finished);

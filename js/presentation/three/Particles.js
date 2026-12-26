@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 
 const MAX = 900;
-/** Um único THREE.Points com reciclagem circular: barato mesmo com muitos efeitos. */
 export class Particles {
   constructor(texture) {
     this.next = 0;
@@ -48,7 +47,6 @@ export class Particles {
   }
 }
 
-/** Neve que acompanha a câmera, reaproveitando os flocos nas bordas do volume. */
 export class Snowfall {
   constructor(texture, count) {
     this.box = 70;

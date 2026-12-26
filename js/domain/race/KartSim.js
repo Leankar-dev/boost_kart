@@ -1,10 +1,9 @@
 import { clamp, damp, dampAngle, lerp, mod, wrapAngle } from '../shared/math.js';
 
 const GRAVITY = 30;
-export const DRIFT_LEVELS = [0.55, 1.35, 2.4]; // segundos para cada nível de carga
-const DRIFT_BOOST = [null, [0.6, 1.2], [0.95, 1.3], [1.4, 1.4]]; // [duração, fator]
+export const DRIFT_LEVELS = [0.55, 1.35, 2.4];
+const DRIFT_BOOST = [null, [0.6, 1.2], [0.95, 1.3], [1.4, 1.4]];
 
-/** Estado físico de um kart. Não conhece three.js nem DOM. */
 export class KartSim {
   constructor({ def, name, isPlayer = false }) {
     this.def = def; this.name = name; this.isPlayer = isPlayer;
@@ -12,16 +11,16 @@ export class KartSim {
     this.maxSpeed = 44 + (speed - 3) * 0.8;
     this.accel = 27 + (accel - 3) * 3;
     this.turnRate = 1.85 + (handling - 3) * 0.08;
-    this.skill = 1;       // multiplicador de velocidade (somente IA)
+    this.skill = 1;
 
     this.x = this.y = this.z = 0;
     this.vy = 0; this.grounded = true; this.airTime = 0;
-    this.theta = 0;       // para onde o kart aponta (0 = +Z)
-    this.moveDir = 0;     // para onde ele realmente anda (derrapagem = diferença)
+    this.theta = 0;
+    this.moveDir = 0;
     this.speed = 0; this.steer = 0;
 
     this.s = 0; this.lat = 0; this.index = -1;
-    this.progress = 0;    // metros desde a largada, sem dar a volta (negativo no grid)
+    this.progress = 0;
     this.offroad = this.onIce = false;
 
     this.drifting = false; this.driftDir = 0; this.driftTime = 0;
@@ -50,7 +49,6 @@ export class KartSim {
     this.boostFactor = Math.max(this.boostFactor, factor);
   }
 
-  /** Retorna true se o golpe pegou. A imunidade curta impede ficar preso em sequência. */
   hit(duration = 1.1) {
     if (this.shield > 0 || this.immunity > 0) return false;
     this.stun = duration; this.immunity = duration + 1.6;
@@ -119,7 +117,6 @@ export class KartSim {
       }
     }
 
-    // Em derrapagem o kart sempre gira para o lado escolhido; o volante só abre/fecha a curva.
     const steer = this.drifting ? this.driftDir * 0.72 + this.steer * 0.5 : this.steer;
     const authority = Math.min(1, ratio * 3.2) * (1.12 - 0.12 * ratio) * (this.grounded ? 1 : 0.35);
     this.theta += steer * this.turnRate * authority * (this.speed < 0 ? -1 : 1) * dt;
@@ -136,7 +133,6 @@ export class KartSim {
       this.x -= t.nx * (loc.lat - side * path.wall);
       this.z -= t.nz * (loc.lat - side * path.wall);
       loc.lat = side * path.wall;
-      // Desliza pela mureta: perde velocidade conforme o ângulo e é alinhado à pista.
       const heading = this.speed >= 0 ? this.moveDir : this.moveDir + Math.PI;
       const into = (Math.sin(heading) * t.nx + Math.cos(heading) * t.nz) * side;
       if (into > 0) {

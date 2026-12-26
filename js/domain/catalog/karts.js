@@ -1,4 +1,3 @@
-// Pilotos/karts. `stats` vai de 1 a 5 e a soma é sempre 9: ninguém é estritamente melhor.
 export const KARTS = [
   { id: 'brasa', name: 'Brasa', color: 0xe8391d, accent: 0xfff1d6, stats: { speed: 3, accel: 3, handling: 3 }, tag: 'Equilibrado em tudo' },
   { id: 'onda', name: 'Onda', color: 0x1467d8, accent: 0xffc21a, stats: { speed: 4, accel: 2, handling: 3 }, tag: 'Embala nas retas' },
