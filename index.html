@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10182b">
+<meta name="description" content="Boost Kart: corrida arcade 3D no navegador, com cinco pistas e seis pilotos.">
+<title>Boost Kart</title>
+<link rel="icon" href="assets/ui/icon.png">
+<link rel="preload" href="assets/fonts/barlow-condensed-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+<canvas id="game-canvas" aria-hidden="true"></canvas>
+
+<main id="screens">
+  <section id="screen-loading" class="screen screen--loading" aria-live="polite">
+    <img class="logo" src="assets/ui/logo.png" alt="Boost Kart" width="1200" height="440">
+    <div class="progress"><i id="loading-bar"></i></div>
+    <p id="loading-text">Carregando</p>
+    <img class="signature" src="assets/ui/brand/logo_light.png" alt="Leankar.dev, software que transforma" width="640" height="453">
+  </section>
+
+  <section id="screen-menu" class="screen screen--menu" hidden>
+    <div class="menu-slab">
+      <h1><img class="logo" src="assets/ui/logo.png" alt="Boost Kart" width="1200" height="440"></h1>
+      <nav class="menu-list">
+        <button data-go="pilots" data-autofocus>Correr</button>
+        <button data-go="scores">Placar</button>
+        <button data-go="settings">Configurações</button>
+        <button data-go="howto">Como jogar</button>
+      </nav>
+      <a class="maker" href="https://leankar.dev" target="_blank" rel="noopener"><img src="assets/ui/brand/symbol.png" alt="" width="52" height="52"><span>Conheça outros apps e jogos<b>leankar.dev</b></span></a>
+    </div>
+  </section>
+
+  <section id="screen-pilots" class="screen screen--pilots" hidden>
+    <div class="panel pilots-panel">
+      <header><button class="back" data-back>Voltar</button><h2>Escolha o piloto</h2></header>
+      <div id="pilot-grid" class="pilot-grid" role="radiogroup" aria-label="Pilotos"></div>
+      <div id="pilot-info" class="pilot-info"></div>
+      <label class="field">Seu nome no placar<input id="player-name" type="text" maxlength="14" autocomplete="off" spellcheck="false"></label>
+      <button class="btn btn--go" data-go="tracks">Escolher pista</button>
+    </div>
+  </section>
+
+  <section id="screen-tracks" class="screen screen--page" hidden>
+    <header class="page-head"><button class="back" data-back>Voltar</button><h2>Escolha a pista</h2></header>
+    <div class="tracks">
+      <div id="track-list" class="track-list" role="radiogroup" aria-label="Pistas"></div>
+      <article id="track-detail" class="track-detail"></article>
+    </div>
+  </section>
+
+  <section id="screen-scores" class="screen screen--page" hidden>
+    <header class="page-head"><button class="back" data-back>Voltar</button><h2>Placar</h2></header>
+    <div id="score-tabs" class="tabs" role="tablist"></div>
+    <div id="score-body" class="score-body"></div>
+  </section>
+
+  <section id="screen-settings" class="screen screen--page" hidden>
+    <header class="page-head"><button class="back" data-back>Voltar</button><h2>Configurações</h2></header>
+    <div id="settings-tabs" class="tabs" role="tablist"></div>
+    <div id="settings-body" class="settings-body"></div>
+  </section>
+
+  <section id="screen-howto" class="screen screen--page" hidden>
+    <header class="page-head"><button class="back" data-back>Voltar</button><h2>Como jogar</h2></header>
+    <div id="howto-body" class="howto"></div>
+  </section>
+
+  <section id="screen-pause" class="screen screen--dialog" role="dialog" aria-label="Pausa" hidden>
+    <div class="panel dialog">
+      <h2>Pausa</h2>
+      <button class="btn btn--go" data-act="resume" data-autofocus>Continuar</button>
+      <button class="btn" data-act="restart">Reiniciar corrida</button>
+      <button class="btn" data-go="settings">Configurações</button>
+      <button class="btn" data-act="quit">Sair para o menu</button>
+    </div>
+  </section>
+
+  <section id="screen-results" class="screen screen--results" hidden>
+    <div class="panel results-panel">
+      <div id="results-head"></div>
+      <ol id="results-list" class="results-list"></ol>
+      <div class="row">
+        <button class="btn btn--go" data-act="next" data-autofocus>Próxima pista</button>
+        <button class="btn" data-act="restart">Correr de novo</button>
+        <button class="btn" data-act="quit">Menu</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="hud" hidden>
+  <div class="hud-pos"><b id="hud-pos">1</b><sup>º</sup><span id="hud-lap">Volta 1/3</span></div>
+  <div class="hud-item" id="hud-item"><img id="hud-item-img" alt="" hidden></div>
+  <div class="hud-time"><b id="hud-time">00:00.00</b><span id="hud-best"></span><ol id="hud-order"></ol></div>
+  <div class="hud-speed"><b id="hud-speed">0</b><span>km/h</span><div class="charge" id="hud-charge"><i></i><i></i><i></i></div></div>
+  <canvas id="hud-map" width="360" height="360"></canvas>
+  <div id="hud-count" aria-live="assertive"></div>
+  <div id="hud-banner" aria-live="polite"></div>
+  <div id="hud-fps" hidden></div>
+</div>
+
+<div id="touch" hidden>
+  <button data-action="left" aria-label="Esquerda"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+  <button data-action="right" aria-label="Direita"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+  <button data-action="brake" aria-label="Freio">Freio</button>
+  <button data-action="accelerate" aria-label="Acelerar"><svg viewBox="0 0 24 24"><path d="m4 13 8-8 8 8M4 20l8-8 8 8"/></svg></button>
+  <button data-action="drift" aria-label="Derrapar">Drift</button>
+  <button data-action="item" aria-label="Usar item">Item</button>
+  <button data-action="pause" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+
+<noscript>Boost Kart precisa de JavaScript e WebGL.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

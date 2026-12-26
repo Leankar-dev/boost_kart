@@ -1,0 +1,24 @@
+{
+  "name": "boost-kart",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Boost Kart - corrida arcade 3D no navegador (three.js)",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test",
+    "test:e2e": "node tests/e2e.mjs",
+    "assets:textures": "python tools/gen_textures.py",
+    "assets:audio": "python tools/gen_audio.py",
+    "assets:models": "node tools/gen-models.mjs",
+    "assets:ui": "python tools/gen_brand.py && node tools/gen-ui.mjs",
+    "assets": "npm run assets:textures && npm run assets:audio && npm run assets:models && npm run assets:ui"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^6.0.0",
+    "@fontsource/barlow-condensed": "^6.0.0",
+    "@fontsource/space-grotesk": "^6.0.0",
+    "playwright": "^1.66.1",
+    "three": "^0.160.0"
+  }
+}
