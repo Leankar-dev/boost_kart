@@ -68,3 +68,9 @@ Modelos, texturas, sons e músicas são originais, gerados pelos scripts de `too
 | `assets/ui/brand` | `gen_brand.py`, a partir do logo oficial | marca Leankar.dev, uso do autor |
 
 three.js r160 em `vendor/` está sob licença MIT.
+
+## Direitos autorais
+
+© 2026 Leankar.dev. Todos os direitos reservados. O código está disponível apenas para consulta.
+
+Os componentes de terceiros (three.js, fontes) seguem as próprias licenças.
