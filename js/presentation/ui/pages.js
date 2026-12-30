@@ -144,8 +144,12 @@ export function howtoPage({ settings }) {
         <li><b>Derrape.</b> Segure a tecla durante a curva. As faíscas passam de azul para laranja e rosa; solte para receber o turbo.</li>
         <li><b>Largue bem.</b> Comece a acelerar logo depois do 1 para sair com turbo.</li>
         <li><b>Use as setas laranja.</b> Elas ignoram a perda de velocidade fora do asfalto.</li>
-        <li><b>Leia o gelo.</b> Nas placas azuis o kart demora a mudar de direção: vire antes.</li></ul></section>
-      <section><h3>Itens</h3><ul class="items">${Object.entries(ITEMS).map(([id, it]) => `<li><img src="${it.icon}" alt="" width="48" height="48"><div><b>${it.name}</b>${ITEM_HELP[id]}</div></li>`).join('')}</ul></section>`;
+        <li><b>Leia o gelo.</b> Nas placas azuis o kart demora a mudar de direção: vire antes.</li>
+        <li><b>Conte com a poeira.</b> Na terra o carro escorrega mais. As cercas de madeira quebram com a batida, mas custam velocidade.</li></ul></section>
+      <section><h3>Itens</h3><ul class="items">${Object.entries(ITEMS).map(([id, it]) => `<li><img src="${it.icon}" alt="" width="48" height="48"><div><b>${it.name}</b>${ITEM_HELP[id]}</div></li>`).join('')}</ul></section>
+      <section><h3>Créditos</h3><ul>
+        <li><b>Motor do Fusca.</b> Gravação real de <a href="https://commons.wikimedia.org/wiki/File:WWS_VolkswagenBeetle8211engine.ogg" target="_blank" rel="noopener">Work With Sounds / Technical Museum of Slovenia</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adaptada em loops.</li>
+        <li><b>Texturas da Estrada da Roça.</b> <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>, domínio público (CC0).</li></ul></section>`;
   };
 }
 

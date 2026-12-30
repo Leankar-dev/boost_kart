@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const MAX = 900;
+const MAX = 1500;
 export class Particles {
   constructor(texture) {
     this.next = 0;

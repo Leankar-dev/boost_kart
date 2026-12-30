@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { damp } from '../../domain/shared/math.js';
-import { kartModel } from './kartModel.js';
+import { kartModel, rigOf } from './kartModel.js';
 import { disposeScene } from './Stage.js';
 
 export class GarageView {
@@ -24,6 +24,7 @@ export class GarageView {
   show(def) {
     if (this.kart) this.table.remove(this.kart);
     this.kart = kartModel(def, this.assets);
+    this.kart.scale.setScalar(rigOf(def).scale ** 0.5);
     this.table.add(this.kart); this.enter = 1;
     this.bgTarget.setHex(def.color).lerp(new THREE.Color(0xfff1d6), 0.62);
   }

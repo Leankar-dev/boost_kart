@@ -44,6 +44,7 @@ export class Hud {
     if (!k?.isPlayer) return;
     if (type === 'boost' && d.source === 'start') this.banner('Largada turbo!', 'good');
     if (type === 'hit') this.banner(HIT_TEXT[d.by], 'bad');
+    if (type === 'fence' && !(this.crashAt > performance.now() - 2500)) { this.crashAt = performance.now(); this.banner('Lá se foi a cerca!', 'bad'); }
     if (type === 'lap') {
       this.banner(d.lap === this.session.race.path.laps ? 'Última volta!' : `Volta ${d.lap}`);
       $('hud-best').textContent = `Melhor volta ${formatTime(Math.min(...k.lapTimes))}`;

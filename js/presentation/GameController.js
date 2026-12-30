@@ -118,7 +118,7 @@ export class GameController {
     else if (type === 'finish') { if (k === p) { a.play('go'); a.play('lap'); this.resultsIn = 3.2; } }
     else if (type === 'lap') { if (k === p) a.play('lap'); }
     else if (type === 'bump') a.play('bump', { volume: volume * 0.5, gap: 0.3 });
-    else if (['count', 'go', 'boost', 'pickup', 'hit', 'wall', 'land'].includes(type)) a.play(type, { volume: volume * 0.8 });
+    else if (['count', 'go', 'boost', 'pickup', 'hit', 'wall', 'land', 'fence'].includes(type)) a.play(type, { volume: volume * 0.8 });
   }
 
   _tick(now) {

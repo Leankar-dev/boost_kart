@@ -2,6 +2,7 @@ import { clamp, mod, wrapAngle } from '../shared/math.js';
 import { rollItem } from '../catalog/items.js';
 import { KartSim } from './KartSim.js';
 import { AIDriver } from './AIDriver.js';
+import { Fence } from './Fence.js';
 
 export const STEP = 1 / 60;
 const COUNTDOWN = 3.8;
@@ -30,6 +31,7 @@ export class Race {
     this.karts.forEach((k, i) => { k.pace = 1 - (i % 5) * 0.008; });
 
     this.boxes = path.itemRows.flatMap((s) => [-0.66, -0.22, 0.22, 0.66].map((f) => ({ s, lat: f * path.half, respawn: 0 })));
+    this.fence = path.fence ? new Fence(path) : null;
     this.hazards = path.hazards.map((h) => ({ ...h, lat: 0, dir: 1 }));
     this._rank();
   }
@@ -65,7 +67,7 @@ export class Race {
       const auto = !k.isPlayer || k.finished;
       if (auto) k.skill = this._skill(k);
       const c = auto ? this.drivers.get(k).think(dt, this) : playerControls;
-      k.step(dt, c, this.path, this.on);
+      k.step(dt, c, this.path, this.on, this.fence);
       this._pads(k);
       if (k.itemRoll > 0) k.itemRoll = Math.max(0, k.itemRoll - dt);
       if (c.useItem && !(k.finished && k.isPlayer)) this.useItem(k);
@@ -82,7 +84,7 @@ export class Race {
     if (k.isPlayer) return 0.9;
     const ref = this.player && !this.player.finished ? this.player.progress : k.progress;
     const gap = (ref - k.progress) / 220;
-    return this.base * k.pace * (1 + clamp(gap * 0.05, -0.05, 0.05));
+    return (this.base * k.pace / k.power) * (1 + clamp(gap * 0.05, -0.05, 0.05));
   }
 
   respawn(k) {
@@ -223,7 +225,7 @@ export class Race {
       p.s = mod(p.s + p.speed * dt, this.path.length);
       if (p.target) p.lat += clamp(p.target.lat - p.lat, -14 * dt, 14 * dt);
       p.lat += p.latV * dt;
-      const edge = this.path.wall - 0.6;
+      const edge = this.path.edge - 0.6;
       if (Math.abs(p.lat) > edge) { p.lat = Math.sign(p.lat) * edge; p.latV *= -1; }
       if (p.life <= 0) return false;
       for (const k of this.karts) {

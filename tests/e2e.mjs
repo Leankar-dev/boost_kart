@@ -32,7 +32,7 @@ const desktop = async () => {
   await page.keyboard.press('ArrowDown');
   assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Placar');
   await page.click('text=Correr'); await at('pilots');
-  await page.click('[data-kart=onda]'); await page.fill('#player-name', '<b>Léo'); await page.waitForTimeout(600); await snap('02-pilotos');
+  await page.click('[data-kart=fusca]'); await page.fill('#player-name', '<b>Léo'); await page.waitForTimeout(600); await snap('02-pilotos');
   await page.click('text=Escolher pista'); await at('tracks');
   await page.click('[data-track=costa]'); await snap('03-pistas');
   await page.keyboard.press('Escape'); await at('pilots'); await page.keyboard.press('Escape'); await at('menu');
@@ -67,10 +67,14 @@ const desktop = async () => {
 };
 const tracks = async () => {
   const { page, errors, snap, ctx } = await open({ viewport: { width: 1280, height: 720 } });
-  for (const [id, sec] of [['vale', 9], ['canion', 6], ['pico', 17], ['neon', 14]]) {
+  for (const [id, sec] of [['vale', 9], ['canion', 6], ['fazenda', 8], ['pico', 17], ['neon', 14]]) {
     await page.evaluate((t) => { game.settings.set('trackId', t); game.action('race'); }, id);
     await page.waitForFunction((t) => game.mode === 'race' && game.session.track.id === t, id, { timeout: 30000 });
-    await autopilot(page, sec); await page.waitForTimeout(700); await snap(`20-${id}`);
+    await autopilot(page, sec); await page.waitForTimeout(700);
+    if (id === 'fazenda') {
+      const left = await page.evaluate(() => { const r = game.session.race; for (const p of [...r.fence.panels.values()].filter((q) => !q.broken).slice(0, 3)) { p.broken = true; r.on('fence', r.player, { panel: p, force: 1 }); } return game.view.fence.pieces.length; });
+      assert.ok(left >= 18, 'cerca quebrada deve soltar pedaços'); await page.waitForTimeout(400);
+    } await snap(`20-${id}`);
   }
   const mem = await page.evaluate(() => ({ ...game.stage.renderer.info.memory }));
   assert.deepEqual(errors, []); await ctx.close();

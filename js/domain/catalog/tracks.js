@@ -54,6 +54,28 @@ export const TRACKS = [
     },
   },
   {
+    id: 'fazenda', name: 'Estrada da Roça', difficulty: 3, difficultyLabel: 'Médio',
+    description: 'Terra batida entre lavouras e mata fechada. As cercas de madeira quebram se você bater.',
+    width: 17, laps: 3, aiSkill: 0.955, grip: 0.72, shoulder: 8.2,
+    fence: { offset: 2.8, panel: 3, gaps: [[0.33, 0.35, 1], [0.6, 0.635, -1]] },
+    zones: [[0, 0.2, 'farm'], [0.2, 0.4, 'forest'], [0.4, 0.66, 'farm'], [0.66, 0.86, 'forest'], [0.86, 1, 'farm']],
+    points: [
+      [-60, -180, 1], [0, -180, 1], [64, -178, 1.5], [128, -156, 3], [166, -104, 5], [146, -46, 7], [86, -30, 8],
+      [20, -58, 7], [-30, -26, 6], [-18, 28, 5], [40, 46, 5], [104, 34, 6], [160, 64, 8], [172, 124, 9], [124, 168, 8],
+      [60, 150, 6], [10, 118, 4], [-44, 140, 3], [-98, 172, 3], [-158, 146, 5], [-170, 84, 7], [-128, 40, 8],
+      [-88, -10, 7], [-108, -62, 5], [-160, -96, 3], [-168, -148, 2], [-120, -178, 1],
+    ],
+    itemRows: [0.09, 0.32, 0.55, 0.8],
+    boosts: [[0.05, -0.3], [0.27, 0.3], [0.48, 0], [0.92, 0.3]],
+    ramps: [{ t: 0.075, lat: 0, w: 0.5, len: 9, h: 1.7 }],
+    ice: [],
+    hazards: [{ t: 0.42, amp: 0.7, speed: 0.9 }, { t: 0.88, amp: 0.7, speed: 1.0 }],
+    env: {
+      sky: 'sky_fazenda', horizon: 0xa3afb8, fog: [130, 760], sun: { az: 0.614, el: 0.858, color: 0xfff1d8, power: 3.1 },
+      hemi: [0xcfe2ff, 0x7a6a48, 0.8], ground: 'farm_grass', hills: 20, exposure: 0.95, shoulder: 0xffffff, rustic: true,
+    },
+  },
+  {
     id: 'pico', name: 'Pico Gelado', difficulty: 4, difficultyLabel: 'Difícil',
     description: 'Serra estreita com placas de gelo que roubam a aderência.',
     width: 16, laps: 3, aiSkill: 0.97,

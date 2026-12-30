@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { clamp, lerp, makeRng, mod, smoothstep } from '../../domain/shared/math.js';
 import { SCENERY } from './scenery.js';
+import { KARTS } from '../../domain/catalog/karts.js';
 
-const RAIL = 1.1;
-const TERRAIN = 1100, CELLS = 210;
+export const RAIL = 1.1;
+export const TERRAIN = 1100, CELLS = 210;
 const BLOCK = 150;
 
 export class TrackView {
@@ -95,7 +96,7 @@ export class TrackView {
     const ice = decal(A.tex('ice.png'), { transparent: true, roughness: 0.08, metalness: 0.1, depthWrite: false });
     for (const r of p.ice) this._sweep([[r.lat - r.hw, 0.03], [r.lat + r.hw, 0.03]], ice, { from: r.s0, len: r.len, tile: r.len });
 
-    const ramp = new THREE.MeshStandardMaterial({ map: A.tex('ramp.png', { repeat: true }), roughness: 0.6, side: THREE.DoubleSide });
+    const ramp = new THREE.MeshStandardMaterial({ map: A.tex(this.env.rustic ? 'farm_wood.jpg' : 'ramp.png', { repeat: true }), roughness: this.env.rustic ? 0.95 : 0.6, side: THREE.DoubleSide });
     for (const r of p.ramps) {
       const y = (s) => Math.max(0.02, (r.h * (s - r.s0)) / r.len);
       this._sweep((s) => [[r.lat - r.hw, 0], [r.lat - r.hw, y(s)], [r.lat + r.hw, y(s)], [r.lat + r.hw, 0]], ramp, { from: r.s0, len: r.len, tile: 4.5, cap: true }).castShadow = true;
@@ -107,7 +108,12 @@ export class TrackView {
     const line = A.tex('checker.png', { repeat: true }).clone();
     line.repeat.set(Math.round(p.cfg.width / 4), 1);
     this._sweep([[-h, 0.03], [h, 0.03]], new THREE.MeshStandardMaterial({ map: line, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), { from: -1.6, len: 3.2, tile: 3.2 });
-    const s0 = p.at(0), g = new THREE.Group();
+    this._arch();
+    const slot = new THREE.MeshBasicMaterial({ color: this.env.night ? 0xcfd6ff : 0xffffff, transparent: true, opacity: this.env.rustic ? 0.4 : 0.75, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    for (let i = 0; i < KARTS.length; i++) { const q = p.gridSlot(i); this._sweep([[q.lat - 1.3, 0.03], [q.lat + 1.3, 0.03]], slot, { from: q.s + 1.8, len: 0.25, shadow: false }); }
+  }
+  _arch() {
+    const { path: p, assets: A } = this, s0 = p.at(0), g = new THREE.Group();
     g.position.set(s0.x, s0.y, s0.z); g.rotation.y = s0.heading + Math.PI;
     const x = p.wall + RAIL + 1.4;
     for (const k of [-1, 1]) { const leg = A.model('arch_leg'); leg.position.x = k * x; g.add(leg); }
@@ -117,8 +123,6 @@ export class TrackView {
     beam.position.y = 9.4; beam.castShadow = true;
     g.add(beam);
     this.group.add(g);
-    const slot = new THREE.MeshBasicMaterial({ color: this.env.night ? 0xcfd6ff : 0xffffff, transparent: true, opacity: 0.75, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-    for (let i = 0; i < 6; i++) { const q = p.gridSlot(i); this._sweep([[q.lat - 1.3, 0.03], [q.lat + 1.3, 0.03]], slot, { from: q.s + 1.8, len: 0.25, shadow: false }); }
   }
 
   _terrain() {
@@ -153,7 +157,7 @@ export class TrackView {
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setIndex(idx); g.computeVertexNormals();
-    const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: this.assets.tex(`${env.ground}.jpg`, { repeat: true }), vertexColors: true }));
+    const mesh = new THREE.Mesh(g, this._terrainMaterial(g));
     mesh.receiveShadow = true;
     this.group.add(mesh);
 
@@ -166,16 +170,18 @@ export class TrackView {
       this.animated.push((t) => nm.offset.set(t * 0.03, t * 0.02));
     }
   }
+  _terrainMaterial() { return new THREE.MeshLambertMaterial({ map: this.assets.tex(`${this.env.ground}.jpg`, { repeat: true }), vertexColors: true }); }
+  _allows() { return true; }
   _sample(field, x, z) {
     const n = CELLS + 1, f = (v) => clamp(((v + TERRAIN / 2) / TERRAIN) * CELLS, 0, CELLS - 0.001);
     const fx = f(x), fz = f(z), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, q = j * n + i;
     return lerp(lerp(field[q], field[q + 1], u), lerp(field[q + n], field[q + n + 1], u), v);
   }
 
-  _instances(name, list) {
+  _instances(name, list, size = BLOCK) {
     const blocks = new Map();
     for (const o of list) {
-      const key = `${Math.floor(o.x / BLOCK)},${Math.floor(o.z / BLOCK)}`;
+      const key = `${Math.floor(o.x / size)},${Math.floor(o.z / size)}`;
       blocks.has(key) ? blocks.get(key).push(o) : blocks.set(key, [o]);
     }
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), s = new THREE.Vector3();
@@ -184,13 +190,16 @@ export class TrackView {
       inst.userData.shared = true; inst.castShadow = src.castShadow; inst.receiveShadow = src.receiveShadow;
       part.forEach((o, i) => inst.setMatrixAt(i, m.compose(v.set(o.x, o.y, o.z), q.setFromAxisAngle(up, o.ry), s.setScalar(o.s)).multiply(src.matrixWorld)));
       inst.computeBoundingSphere();
+      this._placed(name, inst);
       this.group.add(inst);
     }
   }
-  _spots(count, { near, far, r, s, face, lift, land, solid }) {
+  _placed() {}
+  _spots(count, { near, far, r, s, face, lift, land, zone }) {
     const { path: p, rng } = this, out = [];
     for (let tries = count * 14; tries > 0 && out.length < count; tries--) {
       const c = p.samples[Math.floor(rng() * p.count)], side = rng() < 0.5 ? -1 : 1;
+      if (!this._allows(c, side, zone)) continue;
       const scale = lerp(s[0], s[1], rng()), room = p.wall + RAIL + r * scale;
       const d = room + near + (far - near) * rng() ** 2;
       const x = c.x + c.nx * d * side, z = c.z + c.nz * d * side;
@@ -209,7 +218,7 @@ export class TrackView {
   }
   _scenery() {
     const S = SCENERY[this.cfg.id], { path: p } = this;
-    for (const [i, side] of [[0, 1], [1, -1]]) {
+    if (!this.env.rustic) for (const [i, side] of [[0, 1], [1, -1]]) {
       const s = i ? 30 : -14, off = p.wall + 7, w = p.toWorld(s, side * off);
       const y = this._sample(this.heights, w.x, w.z) - 0.1;
       this.solids.push({ x: w.x + w.nx * side * 4, z: w.z + w.nz * side * 4, r: 12 });
@@ -273,7 +282,7 @@ export class TrackView {
     this.billboards = spots;
   }
 
-  update(t) {
+  update(t, camera) {
     this.boostTex.offset.y = mod(-t * 1.6, 1);
     for (const fn of this.animated) fn(t);
   }

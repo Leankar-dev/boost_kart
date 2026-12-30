@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { TRACKS } from '../js/domain/catalog/tracks.js';
 import { TrackPath } from '../js/domain/race/TrackPath.js';
 
-test('são 5 pistas com dificuldade crescente', () => {
-  assert.deepEqual(TRACKS.map((t) => t.difficulty), [1, 2, 3, 4, 5]);
-  for (let i = 1; i < 5; i++) {
+test('são 6 pistas com dificuldade crescente', () => {
+  assert.deepEqual(TRACKS.map((t) => t.difficulty), [1, 2, 3, 3, 4, 5]);
+  for (let i = 1; i < TRACKS.length; i++) {
     assert.ok(TRACKS[i].width < TRACKS[i - 1].width);
     assert.ok(TRACKS[i].aiSkill > TRACKS[i - 1].aiSkill);
   }

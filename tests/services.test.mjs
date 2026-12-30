@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { SettingsService, DEFAULTS } from '../js/application/SettingsService.js';
 import { ScoreboardService } from '../js/application/ScoreboardService.js';
 import { RaceSession } from '../js/application/RaceSession.js';
+import { KARTS } from '../js/domain/catalog/karts.js';
 import { TRACKS } from '../js/domain/catalog/tracks.js';
 
 const memory = (init = {}) => ({ data: init, load(k) { return this.data[k] ?? null; }, save(k, v) { this.data[k] = JSON.parse(JSON.stringify(v)); } });
@@ -39,6 +40,6 @@ test('sessão: pausa congela a corrida e o resultado vai ao placar', () => {
   for (let i = 0; i < 60 * 200 && !p.finished; i++) s.update(1 / 60);
   assert.ok(p.finished);
   const board = new ScoreboardService(memory()), r = s.finish(board);
-  assert.equal(r.standings.length, 6); assert.ok(r.standings.every((k) => k.time > 0));
+  assert.equal(r.standings.length, KARTS.length); assert.ok(r.standings.every((k) => k.time > 0));
   assert.equal(board.summary('vale').races[0].time, r.time);
 });

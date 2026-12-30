@@ -1,6 +1,6 @@
 # Boost Kart
 
-Corrida arcade 3D no navegador: 5 pistas, 6 pilotos, itens, derrapagem com turbo e placar local.
+Corrida arcade 3D no navegador: 6 pistas, 7 pilotos, itens, derrapagem com turbo e placar local.
 
 ```
 npm start        # abre em http://localhost:5173 (só precisa do Node)
@@ -19,6 +19,7 @@ O jogo usa módulos ES, então abrir o `index.html` direto do disco não funcion
 | Vale Verde | Iniciante | 24 m | curvas abertas, sem obstáculos |
 | Costa Coral | Fácil | 21 m | caranguejos na pista |
 | Cânion Rachado | Médio | 18 m | rampas, pedras e um cotovelo |
+| Estrada da Roça | Médio | 17 m | terra solta, lavouras, mata e cercas de madeira que quebram |
 | Pico Gelado | Difícil | 16 m | placas de gelo e desnível |
 | Neon Central | Extremo | 14 m | esquinas em sequência e drones |
 
@@ -52,17 +53,21 @@ Contratos que a aplicação espera das camadas externas, injetados em `main.js`:
 | Áudio | `play(name, opts)`, `music(name)`, `vehicle(kart)` | `WebAudio` |
 | Ouvinte da corrida | `onRaceEvent(type, kart, data)` | `Hud`, `RaceView`, `GameController` |
 
-Para criar uma pista: adicione uma entrada em `domain/catalog/tracks.js`, a receita em `presentation/three/scenery.js` e as texturas em `tools/gen_textures.py`. Os testes validam raio mínimo, separação entre trechos e pouso das rampas.
+Para criar uma pista: adicione uma entrada em `domain/catalog/tracks.js`, a receita em `presentation/three/scenery.js` e as texturas em `tools/gen_textures.py`. Pistas de terra (`env.rustic`) usam `FarmTrackView` e aceitam `fence` (cerca quebrável), `zones` (fazenda ou mata) e `grip` (aderência). Os testes validam raio mínimo, separação entre trechos e pouso das rampas.
 
 ## Assets e licenças
 
-Modelos, texturas, sons e músicas são originais, gerados pelos scripts de `tools/` com ferramentas livres.
+Modelos, sons e músicas são gerados pelos scripts de `tools/` com ferramentas livres. As exceções, de terceiros, estão na tabela abaixo.
 
 | Pasta | Gerador | Ferramentas |
 |---|---|---|
 | `assets/models` (GLB) | `gen-models.mjs` | three.js, GLTFExporter |
 | `assets/textures` | `gen_textures.py` | NumPy, Pillow |
+| `kart_fusca.glb` | `gen-fusca.mjs` | three.js, GLTFExporter |
+| modelos da roça (GLB) | `gen-farm-models.mjs` | three.js, GLTFExporter |
+| texturas da roça (`farm_*`, `leaf_*`, `grass_*`, `corn`, `sky_fazenda`) | `gen_farm_textures.py` | fotos da [Poly Haven](https://polyhaven.com), CC0 |
 | `assets/audio` (WAV) | `gen_audio.py` | NumPy |
+| `fusca_*.wav` | `gen-fusca-audio.mjs` | [gravação real de um Fusca](https://commons.wikimedia.org/wiki/File:WWS_VolkswagenBeetle8211engine.ogg), Work With Sounds / Technical Museum of Slovenia, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), recortada e adaptada em loops |
 | `assets/ui` | `gen-ui.mjs` (ícones em SVG feitos à mão) | Playwright |
 | `assets/fonts` | Barlow, via Fontsource | SIL OFL |
 | `assets/ui/brand` | `gen_brand.py`, a partir do logo oficial | marca Leankar.dev, uso do autor |
@@ -73,4 +78,4 @@ three.js r160 em `vendor/` está sob licença MIT.
 
 © 2026 Leankar.dev. Todos os direitos reservados. O código está disponível apenas para consulta.
 
-Os componentes de terceiros (three.js, fontes) seguem as próprias licenças.
+Os componentes de terceiros (three.js, fontes, texturas da Poly Haven e gravação do motor do Fusca) seguem as próprias licenças.

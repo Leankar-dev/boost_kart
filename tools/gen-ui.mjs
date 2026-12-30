@@ -36,28 +36,28 @@ if (!only || only === 'ads') {
     <div style="display:flex;align-items:center;gap:4px"><img src="${brand}/symbol.png" height="272"><img src="${brand}/wordmark_light.png" width="684"></div>
     <div style="font-size:98px;letter-spacing:-4px;white-space:nowrap;text-align:center;background:linear-gradient(90deg,#0078d8,#5a1cf0 55%,#c010d8);border-radius:28px;padding:34px 0 48px">https://leankar.dev</div></div>`, false);
 }
-async function scene({ id, at, width = 960, height = 540, ahead = 15, up = 5.2, side = 0.55, fov = 62, shift = 0 }) {
+async function scene({ id, at, lead: first = 'brasa', width = 960, height = 540, ahead = 15, up = 5.2, side = 0.55, fov = 62, shift = 0 }) {
   const page = await browser.newPage({ viewport: { width, height } });
   page.on('pageerror', (e) => console.error(id, e.message));
   await page.goto(`${base}/?debug`);
   await page.waitForFunction(() => window.game?.mode === 'menu' && game.screens.current === 'menu', null, { timeout: 60000 });
-  await page.evaluate(async ({ id, at, ahead, up, side, fov, shift }) => {
+  await page.evaluate(async ({ id, at, first, ahead, up, side, fov, shift }) => {
     game.settings.set('trackId', id); await game.menu();
     document.getElementById('screens').style.visibility = 'hidden';
     const s = game.session, p = s.path;
-    s.race.karts.forEach((k, i) => { const pr = at * p.length - i * 5.5; k.place(p, pr, (i % 3 - 1) * p.half * 0.5); k.progress = pr; k.speed = 34; });
+    [...s.race.karts].sort((a, b) => (b.def.id === first) - (a.def.id === first)).forEach((k, i) => { const pr = at * p.length - i * 5.5; k.place(p, pr, (i % 3 - 1) * p.half * 0.5); k.progress = pr; k.speed = 34; });
     for (let i = 0; i < 25; i++) s.update(1 / 60);
     for (let i = 0; i < 20; i++) game.view.update(1 / 60);
     s.paused = true;
-    const c = game.view.camera, lead = s.race.standings[1], w = p.toWorld(lead.s + ahead, p.half * side);
+    const c = game.view.camera, lead = s.race.standings[first === 'brasa' ? 1 : 0], w = p.toWorld(lead.s + ahead, p.half * side);
     c.position.set(w.x, w.y + up, w.z); c.lookAt(lead.x, lead.y + 1.8, lead.z); c.fov = fov;
     if (shift) c.setViewOffset(innerWidth, innerHeight, -shift * innerWidth, 0, innerWidth, innerHeight);
     c.updateProjectionMatrix();
-  }, { id, at, ahead, up, side, fov, shift });
+  }, { id, at, first, ahead, up, side, fov, shift });
   await page.waitForTimeout(700);
   return page;
 }
-const AT = { vale: 0.29, costa: 0.17, canion: 0.55, pico: 0.42, neon: 0.36 };
+const AT = { vale: 0.29, costa: 0.17, canion: 0.55, fazenda: 0.115, pico: 0.42, neon: 0.36 };
 if (!only || only === 'share') {
   const page = await scene({ id: 'vale', at: AT.vale, width: 1200, height: 630, ahead: 12.5, up: 3.4, fov: 62, shift: 0.145 });
   const photo = (await page.screenshot({ type: 'png' })).toString('base64');
@@ -73,10 +73,11 @@ if (!only || only === 'share') {
 }
 if (!only || only === 'tracks') {
   const photo = async (t) => {
-    const page = await scene({ id: t.id, at: AT[t.id] });
+    const page = await scene({ id: t.id, at: AT[t.id], ...(t.id === 'fazenda' && { lead: 'fusca', ahead: 8.5, up: 2.9, side: 0.05 }) });
     await page.screenshot({ path: out(`ui/tracks/${t.id}.jpg`), type: 'jpeg', quality: 86 });
     await page.close(); console.log('ok', t.id);
   };
-  for (let i = 0; i < TRACKS.length; i += 2) jobs.push(await Promise.all(TRACKS.slice(i, i + 2).map(photo)));
+  const list = TRACKS.filter((t) => !process.argv[3] || t.id === process.argv[3]);
+  for (let i = 0; i < list.length; i += 2) jobs.push(await Promise.all(list.slice(i, i + 2).map(photo)));
 }
 await browser.close(); server.close();

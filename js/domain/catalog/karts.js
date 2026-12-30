@@ -5,5 +5,6 @@ export const KARTS = [
   { id: 'raio', name: 'Raio', color: 0xffbe0b, accent: 0x1c2540, stats: { speed: 5, accel: 2, handling: 2 }, tag: 'O mais rápido, difícil de domar' },
   { id: 'ameixa', name: 'Ameixa', color: 0x8a2f7d, accent: 0x7fe3c4, stats: { speed: 2, accel: 3, handling: 4 }, tag: 'Gruda no asfalto' },
   { id: 'cometa', name: 'Cometa', color: 0xe9edf2, accent: 0x12b5f5, stats: { speed: 3, accel: 4, handling: 2 }, tag: 'Arrancada explosiva', sponsor: 'leankar' },
+  { id: 'fusca', name: 'Fusca', color: 0x1f5fae, accent: 0xe4e7ea, stats: { speed: 5, accel: 5, handling: 3 }, power: 1.12, engine: 'fusca', tag: 'Fuscão azul com motor preparado, o mais potente do grid', sponsor: 'leankar' },
 ];
 export const getKart = (id) => KARTS.find((k) => k.id === id) ?? KARTS[0];

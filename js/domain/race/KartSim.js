@@ -8,8 +8,9 @@ export class KartSim {
   constructor({ def, name, isPlayer = false }) {
     this.def = def; this.name = name; this.isPlayer = isPlayer;
     const { speed, accel, handling } = def.stats;
-    this.maxSpeed = 44 + (speed - 3) * 0.8;
-    this.accel = 27 + (accel - 3) * 3;
+    this.power = def.power ?? 1;
+    this.maxSpeed = (44 + (speed - 3) * 0.8) * this.power;
+    this.accel = (27 + (accel - 3) * 3) * this.power ** 2;
     this.turnRate = 1.85 + (handling - 3) * 0.08;
     this.skill = 1;
 
@@ -57,7 +58,7 @@ export class KartSim {
     return true;
   }
 
-  step(dt, c, path, emit) {
+  step(dt, c, path, emit, fence = null) {
     this.shield = Math.max(0, this.shield - dt);
     this.immunity = Math.max(0, this.immunity - dt);
     this.wallCooldown = Math.max(0, this.wallCooldown - dt);
@@ -69,11 +70,11 @@ export class KartSim {
     this.steer = damp(this.steer, stunned ? 0 : c.steer, 11, dt);
 
     this._speed(dt, throttle);
-    this._turn(dt, stunned ? false : c.drift, emit);
+    this._turn(dt, stunned ? false : c.drift, path, emit);
 
     this.x += Math.sin(this.moveDir) * this.speed * dt;
     this.z += Math.cos(this.moveDir) * this.speed * dt;
-    this._track(dt, path, emit);
+    this._track(dt, path, emit, fence);
   }
 
   _speed(dt, throttle) {
@@ -98,7 +99,7 @@ export class KartSim {
     }
   }
 
-  _turn(dt, wantDrift, emit) {
+  _turn(dt, wantDrift, path, emit) {
     const ratio = clamp(Math.abs(this.speed) / this.maxSpeed, 0, 1);
 
     if (!this.drifting && wantDrift && this.grounded && Math.abs(this.steer) > 0.3 && ratio > 0.45 && this.speed > 0) {
@@ -121,32 +122,43 @@ export class KartSim {
     const authority = Math.min(1, ratio * 3.2) * (1.12 - 0.12 * ratio) * (this.grounded ? 1 : 0.35);
     this.theta += steer * this.turnRate * authority * (this.speed < 0 ? -1 : 1) * dt;
 
-    const grip = !this.grounded ? 1 : this.onIce ? 1.7 : this.drifting ? 5 : 12;
+    const grip = !this.grounded ? 1 : this.onIce ? 1.7 : (this.drifting ? 5 : 12) * path.grip;
     this.moveDir = dampAngle(this.moveDir, this.theta, grip, dt);
   }
 
-  _track(dt, path, emit) {
-    let loc = path.locate(this.x, this.z, this.index);
-
-    if (Math.abs(loc.lat) > path.wall) {
-      const side = Math.sign(loc.lat), t = path.samples[loc.index];
-      this.x -= t.nx * (loc.lat - side * path.wall);
-      this.z -= t.nz * (loc.lat - side * path.wall);
-      loc.lat = side * path.wall;
-      const heading = this.speed >= 0 ? this.moveDir : this.moveDir + Math.PI;
-      const into = (Math.sin(heading) * t.nx + Math.cos(heading) * t.nz) * side;
-      if (into > 0) {
-        const along = Math.cos(wrapAngle(this.theta - t.heading)) >= 0 ? t.heading : t.heading + Math.PI;
-        if (this.wallCooldown <= 0 && into * Math.abs(this.speed) > 6) {
-          this.speed *= 1 - 0.55 * into;
-          emit('wall', this, { force: into });
-          this.wallCooldown = 0.35;
-        }
-        this.moveDir = dampAngle(this.moveDir, along, 14, dt);
-        if (this.speed > 0) this.theta = dampAngle(this.theta, along, 5, dt);
-        this.drifting = false; this.driftTime = 0;
-      }
+  _slide(dt, t, limit, side, loc, emit) {
+    this.x -= t.nx * (loc.lat - limit);
+    this.z -= t.nz * (loc.lat - limit);
+    loc.lat = limit;
+    const heading = this.speed >= 0 ? this.moveDir : this.moveDir + Math.PI;
+    const into = (Math.sin(heading) * t.nx + Math.cos(heading) * t.nz) * side;
+    if (into <= 0) return;
+    const along = Math.cos(wrapAngle(this.theta - t.heading)) >= 0 ? t.heading : t.heading + Math.PI;
+    if (this.wallCooldown <= 0 && into * Math.abs(this.speed) > 6) {
+      this.speed *= 1 - 0.55 * into;
+      emit('wall', this, { force: into });
+      this.wallCooldown = 0.35;
     }
+    this.moveDir = dampAngle(this.moveDir, along, 14, dt);
+    if (this.speed > 0) this.theta = dampAngle(this.theta, along, 5, dt);
+    this.drifting = false; this.driftTime = 0;
+  }
+
+  _fence(dt, fence, loc, t, emit) {
+    const inward = (Math.sin(this.moveDir) * t.nx + Math.cos(this.moveDir) * t.nz) * this.speed * (Math.sign(loc.lat) || 1);
+    const hit = fence.contact(this, loc, inward);
+    if (!hit) return;
+    if (!hit.broken) { this._slide(dt, t, hit.limit, -hit.away, loc, emit); return; }
+    if (this.shield <= 0) this.speed *= 1 - hit.loss;
+    emit('fence', this, { panel: hit.panel, force: Math.min(1, Math.abs(this.speed) / 40) });
+  }
+
+  _track(dt, path, emit, fence) {
+    const loc = path.locate(this.x, this.z, this.index);
+
+    const t = path.samples[loc.index], side = Math.sign(loc.lat);
+    if (fence) this._fence(dt, fence, loc, t, emit);
+    if (Math.abs(loc.lat) > path.wall) this._slide(dt, t, side * path.wall, side, loc, emit);
 
     let delta = loc.s - this.s;
     if (delta > path.length / 2) delta -= path.length;

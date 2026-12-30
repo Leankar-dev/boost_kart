@@ -7,7 +7,10 @@ export class TrackPath {
   constructor(cfg) {
     this.cfg = cfg;
     this.half = cfg.width / 2;
-    this.wall = this.half + SHOULDER;
+    this.fence = cfg.fence ? { lat: this.half + cfg.fence.offset, panel: cfg.fence.panel, gaps: cfg.fence.gaps ?? [] } : null;
+    this.wall = this.half + (cfg.shoulder ?? SHOULDER);
+    this.edge = this.fence ? this.fence.lat : this.wall;
+    this.grip = cfg.grip ?? 1;
     this.laps = cfg.laps;
 
     const curve = new ClosedCurve(cfg.points.map(([x, z, y]) => [x, y, z]));

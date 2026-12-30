@@ -105,7 +105,7 @@ function wheel(x, z, r, w, rim, name) {
   return g;
 }
 
-for (const k of KARTS) {
+for (const k of KARTS.filter((q) => STYLE[q.id])) {
   const C = k.color, A = k.accent, st = STYLE[k.id], P = [], M = [], S = [], G = [];
   M.push(part(rbox(1.25, 0.14, 2.5), INK, { p: [0, 0.3, 0] }));
   P.push(part(taper(rbox(1.16, 0.34, 1.5, 0.12), 0.78), C, { p: [0, 0.5, 0.5], top: 0.08 }));
